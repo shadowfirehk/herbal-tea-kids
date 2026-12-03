@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1f7a5c" />
+<meta name="description" content="涼茶小師傅：小四至小六香港涼茶文化觸控遊戲。接藥材、控火煲茶、快問快答、收集文化閃卡。" />
+<title>涼茶小師傅｜香港涼茶街坊大冒險</title>
+<link rel="icon" href="data:," />
+<style>
+:root{
+  --ink:#3b2a1a; --cream:#fff6e0; --paper:#fffdf6; --jade:#1f8a66; --jade-d:#156048; --jade-l:#d9f2e6;
+  --red:#e2513b; --red-d:#a8321f; --gold:#ffc23d; --gold-d:#c88a0a; --sky:#7cc8f0; --muted:#7a6650;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#174f3e;
+  font-family:"Arial Rounded MT Bold","PingFang HK","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{position:relative;max-width:560px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;
+  background:
+   radial-gradient(circle at 15% 8%,rgba(255,255,255,.55) 0 2px,transparent 3px) 0 0/34px 34px,
+   linear-gradient(180deg,#fff1cf 0%,#ffe2a6 100%);
+  box-shadow:0 0 40px rgba(0,0,0,.35);overflow:hidden}
+/* HUD */
+.hud{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+  background:var(--jade);border-bottom:4px solid var(--ink);z-index:5}
+.hud .logo{display:flex;align-items:center;gap:7px;background:none;border:0;color:#fff;font:inherit;font-weight:900;font-size:17px;cursor:pointer;padding:0}
+.hud .seal{width:34px;height:34px;border-radius:10px;background:var(--red);border:3px solid var(--ink);display:grid;place-items:center;color:#fff;font-size:18px;box-shadow:0 3px 0 var(--ink)}
+.hud .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border-radius:999px;background:#fff;border:3px solid var(--ink);
+  font-weight:900;font-size:14px;box-shadow:0 3px 0 var(--ink);font-family:inherit;color:var(--ink);cursor:pointer}
+.chip.off{background:#cfc6b6;opacity:.85}
+.chip svg{width:18px;height:18px}
+#screen{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(env(safe-area-inset-bottom) + 112px)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:4px solid var(--ink);border-radius:20px;
+  font:inherit;font-weight:900;font-size:20px;padding:14px 22px;cursor:pointer;color:#fff;background:var(--jade);
+  box-shadow:0 6px 0 var(--ink);transition:transform .08s, box-shadow .08s;touch-action:manipulation}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.btn.red{background:var(--red)} .btn.gold{background:var(--gold);color:var(--ink)} .btn.white{background:#fff;color:var(--ink)}
+.btn.small{font-size:15px;padding:9px 14px;border-radius:15px;border-width:3px;box-shadow:0 4px 0 var(--ink)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.bounce{animation:bounce 1.4s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:16px}
+.pop{animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(6px)}}
+h1,h2,h3{margin:0}
+/* title */
+.title{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:4px}
+.title .hero{width:100%;max-width:420px;height:auto;border-radius:22px;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);background:#fff6e0}
+.title .sub{font-size:18px;font-weight:900;background:var(--jade);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 16px;box-shadow:0 4px 0 var(--ink)}
+.title .tip{font-size:14px;color:var(--muted);font-weight:700}
+/* map */
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.map-head h2{font-size:22px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 10px;box-shadow:0 3px 0 var(--ink)}
+.toggle input{width:18px;height:18px;accent-color:var(--jade);margin:0}
+.lv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lv{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px 10px;background:var(--paper);
+  border:4px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);font:inherit;color:var(--ink);cursor:pointer}
+.lv:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.lv img{width:84px;height:84px}
+.lv b{font-size:18px} .lv small{font-size:12px;color:var(--muted);font-weight:700}
+.lv .no{position:absolute;top:-10px;left:-8px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-weight:900}
+.lv.done{background:#e9f8ef}
+.lv .rec{position:absolute;top:-8px;right:-4px;background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-size:10px;padding:1px 6px;font-weight:900}
+.pause-btn{border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;font:inherit;font-weight:900;font-size:13px;padding:4px 10px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.game .pause-btn{position:absolute;z-index:6;top:8px;left:8px}
+.stars{font-size:20px;letter-spacing:2px;color:#d6c9b0;-webkit-text-stroke:1px var(--ink)}
+.stars .on{color:var(--gold)}
+/* story */
+.npc-box{display:flex;flex-direction:column;align-items:center;gap:4px}
+.npc-box img{width:130px;height:130px;animation:bounce 2s infinite}
+.npc-name{font-weight:900;font-size:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 12px}
+.bubble{position:relative;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:14px 16px;font-size:18px;font-weight:800;line-height:1.5;margin:14px 0 12px;box-shadow:0 5px 0 var(--ink)}
+.bubble:before{content:"";position:absolute;top:-17px;left:50%;margin-left:-14px;border:14px solid transparent;border-bottom-color:var(--ink);border-top:0}
+.bubble:after{content:"";position:absolute;top:-11px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
+.ask{text-align:center;font-weight:900;font-size:19px;margin:6px 0 10px}
+.tea-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tea{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);font:inherit;color:var(--ink);cursor:pointer}
+.tea:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.tea img{width:88px;height:88px}
+.tea b{font-size:16px} .tea small{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.3}
+.coach{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--jade-l);border:3px solid var(--ink);border-radius:18px;padding:8px 12px;font-weight:800;font-size:15px;line-height:1.45}
+.coach img{width:48px;height:48px;flex:0 0 auto}
+/* game */
+.game{position:absolute;inset:0;display:flex;flex-direction:column}
+.game canvas{flex:1 1 auto;width:100%;min-height:0;display:block;touch-action:none}
+.hold-bar{flex:0 0 auto;padding:10px 14px calc(env(safe-area-inset-bottom) + 88px);background:#5b3a22;border-top:4px solid var(--ink)}
+.hold{width:100%;font-size:24px;padding:18px;border-radius:24px}
+.hold.on{transform:translateY(5px);box-shadow:0 1px 0 var(--ink);filter:brightness(1.1)}
+/* 煲茶：火候挑戰 */
+.brew{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(env(safe-area-inset-bottom) + 72px);background:linear-gradient(180deg,#e7f8df,#d7f0c8)}
+.brew-tip{background:#fff6e0;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:900;font-size:14px;line-height:1.45}
+.brew-board{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;background:#f4fff0;border:4px solid #1f8a66;border-radius:22px;padding:8px;box-shadow:0 4px 0 #146048}
+.brew-top{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px}
+.brew-top .pill{display:inline-flex;align-items:center;gap:4px;background:#3b2a1a;color:#fff;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.brew-top .pill.combo{background:#fff;color:var(--ink);border:3px solid var(--ink)}
+.brew-top .aroma{margin-left:auto;color:#6b5b48;font-size:12.5px}
+.brew-bar{height:12px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden}
+.brew-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#86efac,#15803d)}
+.brew-stage{position:relative;flex:1;min-height:150px;background:#fff8e6;border:3px solid #f0e0c0;border-radius:18px;overflow:hidden}
+.brew-stage canvas{width:100%;height:100%;display:block;touch-action:none}
+.ev{position:absolute;z-index:2;border:3px solid var(--ink);border-radius:999px;font:inherit;font-weight:900;font-size:13px;line-height:1.25;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 var(--ink);max-width:54%;text-align:left}
+.ev.herb{background:#ffe08a;color:var(--ink);display:flex;align-items:center;gap:4px}
+.ev.herb img{width:28px;height:28px;object-fit:contain}
+.ev.boil{background:#e7f6ff;color:#1769aa}
+.ev.smoke{background:#5c564f;color:#fff}
+.heat-labels{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:4px;font-size:11px;font-weight:900;color:#6b6254}
+.heat-labels span:nth-child(2){text-align:center;color:#15803d}
+.heat-labels span:last-child{text-align:right;color:#c2410c}
+.heat-track{position:relative;height:30px;border:3px solid var(--ink);border-radius:999px;display:flex;overflow:hidden;background:#fff}
+.heat-track .z{height:100%}
+.heat-track .cold{width:32%;background:linear-gradient(90deg,#7dd3fc,#bbf7d0)}
+.heat-track .gold{width:32%;background:#3cbe6a;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:900}
+.heat-track .hot{width:36%;background:linear-gradient(90deg,#fdba74,#ef4444)}
+.heat-track b{position:absolute;top:-3px;width:14px;height:32px;margin-left:-7px;border-radius:8px;background:#2b241c;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);pointer-events:none}
+.brew-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.brew-acts.one{grid-template-columns:1fr}
+.brew-acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);font:inherit;font-weight:900;font-size:14px;line-height:1.15;color:#fff;padding:8px 4px;cursor:pointer}
+.brew-acts button span{font-size:20px;line-height:1}
+.brew-acts button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#fan{background:#f28a2e} #blow{background:#3b82f6} #stir{background:#22a06b}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(40,25,10,.45);z-index:4}
+.overlay .card{width:100%;max-width:420px;text-align:center}
+.overlay h2{font-size:28px;margin-bottom:6px}
+.overlay p{font-size:16px;font-weight:700;line-height:1.55;margin:6px 0 12px}
+.ico-row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.ico-row span{display:flex;flex-direction:column;align-items:center;font-size:12.5px;font-weight:900}
+.ico-row img{width:58px;height:58px}
+.how{display:flex;align-items:center;gap:10px;justify-content:center;background:#fff4d6;border:3px dashed var(--ink);border-radius:16px;padding:8px;font-weight:800;font-size:14.5px;margin-bottom:12px}
+/* quiz */
+.q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:900}
+.q-card h2{font-size:22px;line-height:1.45;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:10px;padding:14px;background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);
+  font:inherit;font-size:18px;font-weight:800;color:var(--ink);cursor:pointer}
+.opt i{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:900}
+.opt.ok{background:#c9f2d6} .opt.ok i{background:var(--jade);color:#fff}
+.opt.no{background:#ffd3cc} .opt.no i{background:var(--red);color:#fff}
+.explain{background:var(--jade-l);border:3px solid var(--ink);border-radius:16px;padding:10px 12px;font-weight:800;line-height:1.5;margin-bottom:12px}
+/* result */
+.result{text-align:center}
+.big-stars{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.big-stars span{font-size:62px;color:#d9ccb3;-webkit-text-stroke:3px var(--ink);transform:scale(0)}
+.big-stars span.on{color:var(--gold)}
+.big-stars span.show{animation:starIn .45s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes starIn{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.score-row div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 2px;font-size:13px;font-weight:900}
+.score-row b{display:block;font-size:16px}
+.score-row b.ok{color:var(--jade-d)}
+.score-row b.mid{color:var(--gold-d)}
+.score-row b.no{color:var(--red)}
+.overlay h2.warn{color:var(--red);font-size:30px;line-height:1.25}
+.flash{position:relative;text-align:left;background:linear-gradient(160deg,#fffaf0,#ffe9b0);border:4px solid var(--ink);border-radius:22px;padding:14px;box-shadow:0 6px 0 var(--ink);margin:12px 0}
+.flash .tag{display:inline-block;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:999px;font-size:12.5px;font-weight:900;padding:2px 10px;margin-bottom:6px}
+.flash h3{font-size:20px;margin-bottom:4px}
+.flash p{margin:0;font-size:15px;font-weight:700;line-height:1.6}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* album */
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs .btn{flex:1}
+.tabs .btn.dim{background:#e6dcc6;color:var(--muted)}
+.herb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.herb{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:6px 4px 8px;text-align:center;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.herb img{width:64px;height:64px;object-fit:contain}
+.npc-box img,.lv img,.coach img,.result img{border-radius:50%;object-fit:cover;background:#ffe7b0;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.tea img,.ico-row img{object-fit:contain}
+.herb b{display:block;font-size:14px}
+.herb small{display:block;font-size:11px;color:var(--muted);font-weight:700;line-height:1.3;margin-top:2px}
+.locked{display:grid;place-items:center;min-height:110px;text-align:center;color:var(--muted);font-weight:900;background:#ece2cc}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;padding:8px 16px;border-radius:999px;z-index:9;font-size:15px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <button class="logo" id="home"><span class="seal">茶</span>涼茶小師傅</button>
+    <span class="sp"></span>
+    <span class="chip" id="starChip" title="星星">★ <span id="starNum">0</span></span>
+    <button class="chip" id="musicBtn" title="背景音樂">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5A2.5 2.5 0 1 1 6.5 16c.53 0 1.02.16 1.5.43V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.53 0 1.02.16 1.5.43V7.3l-8 1.45v9.75Z"/></svg>
+    </button>
+    <button class="chip" id="sfxBtn" title="音效">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9Zm12.5 3a4.5 4.5 0 0 0-2.2-3.9v7.8a4.5 4.5 0 0 0 2.2-3.9Zm-2.2-8v2.1a7 7 0 0 1 0 11.8V20a9 9 0 0 0 0-16Z"/></svg>
+    </button>
+  </header>
+  <main id="screen"></main>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   1. 遊戲資料（小四至小六用字）
+   ========================================================= */
+const HERBS = {
+  honeysuckle:{name:"金銀花",desc:"淡黃小花蕾，好香，怕大火煲太耐。"},
+  chrysanthemum:{name:"菊花",desc:"黃色小花，花香清雅。"},
+  kapok:{name:"木棉花",desc:"香港春天常見的大紅花，可以祛濕。"},
+  pueraria:{name:"葛花",desc:"五花茶其中一種花，氣味清淡。"},
+  sophora:{name:"槐花",desc:"五花茶其中一種花，味道溫和。"},
+  herbBundle:{name:"廿四味藥包",desc:"好多種苦味藥材，「廿四」即係好多。"},
+  selfheal:{name:"夏枯草",desc:"似迷你松果，令茶色變深。"},
+  jigucao:{name:"雞骨草",desc:"細細長長的草藤，用來祛濕。"},
+  hempseed:{name:"火麻仁",desc:"小小種子，口感潤滑。"},
+  monkfruit:{name:"羅漢果",desc:"圓圓果子，天然甜味，潤喉。"},
+  mistletoe:{name:"桑寄生",desc:"長在樹上的植物，適合慢火。"},
+  sugarcane:{name:"竹蔗",desc:"清甜多汁的甘蔗。"},
+  imperatae:{name:"茅根",desc:"白色草根，竹蔗的好朋友。"},
+  licorice:{name:"甘草",desc:"圓片有年輪紋，帶甜味。"},
+  mint:{name:"薄荷",desc:"清涼香葉，唔可以煲太耐。"},
+  rocksugar:{name:"冰糖",desc:"透明糖塊，令涼茶冇咁苦。"},
+  water:{name:"清水",desc:"藥材靠水慢慢煲出味道。"},
+  pot:{name:"銅壺",desc:"舊香港涼茶舖的大銅壺。"}
+};
+const TEAS = {
+  "sugarcane-root":{name:"竹蔗茅根",color:"#f3cf6f",garnish:"sugarcane",feature:"清甜好飲"},
+  "five-flower":{name:"五花茶",color:"#eeb94d",garnish:"kapok",feature:"花香溫和"},
+  "cold-tea":{name:"感冒茶",color:"#c8a64a",garnish:"mint",feature:"清涼舒喉"},
+  "jigucao-tea":{name:"雞骨草茶",color:"#a8702f",garnish:"jigucao",feature:"日常祛濕"},
+  "twenty-four":{name:"廿四味",color:"#4a2412",garnish:"herbBundle",feature:"好苦好濃"},
+  "three-winter":{name:"三冬茶",color:"#b37a33",garnish:"licorice",feature:"科學研究"},
+  "old-hk":{name:"街坊淡茶",color:"#dcb766",garnish:"pot",feature:"人情淡茶"}
+};
+const WATER_BAND = {low:[0.32,0.48],mid:[0.52,0.68],high:[0.72,0.88]};
+const HEAT_ZONE = {low:[18,42],mid:[44,68]};
+const P = { // 角色外觀
+  elder:{skin:"#f7d3b4",hair:"#c9c9d2",style:"bun",glasses:true,shirt:"#c2507a"},
+  student:{skin:"#ffdcc0",hair:"#2b2420",style:"pigtails",shirt:"#4a90e2",collar:"#fff"},
+  factory:{skin:"#f3c9a2",hair:"#2b2420",style:"short",cap:"#4b5a6a",shirt:"#6b8bb0"},
+  auntie:{skin:"#f5cfae",hair:"#6b3f22",style:"curly",shirt:"#f29a2e"},
+  docker:{skin:"#d99d72",hair:"#2b2420",style:"short",cap:"#3f3f46",shirt:"#72808f",towel:true,stubble:true},
+  science:{skin:"#ffdcc0",hair:"#3a2c22",style:"spiky",glasses:true,shirt:"#ffffff",tie:"#1f8a66"},
+  master:{skin:"#f1c8a2",hair:"#bdbdbd",style:"bald",mustache:true,shirt:"#1f6b4f"},
+  teacher:{skin:"#ffdcc0",hair:"#3a2c22",style:"short",glasses:true,shirt:"#1f8a66",collar:"#fff"}
+};
+const LEVELS = [
+ {id:"sugarcane-root",pick:true,npc:{name:"婆婆",role:"在家煲茶的長輩",look:"elder"},
+  problem:"乖孫最怕苦！我想煲一款清甜、小朋友都肯飲的涼茶，你幫幫我好嗎？",
+  choices:["sugarcane-root","twenty-four","cold-tea"],hint:"婆婆話孫仔「最怕苦」，要搵清甜嗰款！",
+  recipe:["sugarcane","imperatae","rocksugar"],water:"high",heat:"low",
+  learn:"涼茶可以好清甜。<br>竹蔗茅根就係怕苦的小朋友都飲得落。<br>竹蔗、茅根要用細火慢慢煲。",
+  nudge:"想想邊款唔苦，同埋根莖應該用快火定慢火。",
+  quiz:[{q:"邊款飲落清甜，怕苦的小朋友都肯飲？",o:["廿四味，藥材多又濃","竹蔗茅根","感冒茶，薄荷味清涼"],a:1,e:"竹蔗同茅根清甜，所以怕苦都飲得落。"},
+        {q:"竹蔗、茅根這類根莖，火候要點樣？",o:["大火快煲，味道先出","中火即可，同時要清涼","細火慢慢煲"],a:2,e:"根莖要用細火慢慢煲，先出到清甜味。"}],
+  card:{t:"涼茶走進家庭",x:"涼茶唔一定好苦。竹蔗茅根清甜易入口，長輩喺屋企煲茶，係將關心放進一碗茶裏。"},
+  thanks:"好清甜！乖孫一口氣飲晒，多謝你呀！"},
+ {id:"five-flower",pick:true,npc:{name:"阿晴",role:"梅雨天的小學生",look:"student"},
+  problem:"落雨天又熱又濕，我覺得全身好重、冇胃口……但係我好怕苦！",
+  choices:["five-flower","twenty-four","jigucao-tea"],hint:"阿晴怕苦又覺得「濕」，要溫和祛濕的花茶！",
+  recipe:["honeysuckle","chrysanthemum","kapok","pueraria","sophora"],water:"high",heat:"mid",
+  learn:"五花茶用花朵，味道溫和。<br>嶺南天氣炎熱潮濕，先會諗起煲涼茶。<br>花怕大火，香氣會走。",
+  nudge:"想想五花茶用咩材料，同阿晴點解唔揀最苦嗰款。",
+  quiz:[{q:"五花茶同廿四味，邊句先啱？",o:["五花茶用花，味道溫和；廿四味又苦又濃","五花茶藥材更多，所以更苦","兩個都係花茶，只係份量唔同"],a:0,e:"五花茶用金銀花、菊花、木棉花、槐花同葛花，所以香，又冇廿四味咁苦。"},
+        {q:"阿晴怕苦，又覺得身體好濕，點解揀五花茶？",o:["廿四味更清甜，適合怕苦的人","五花茶溫和，適合祛濕","三冬茶先係用嚟祛濕的花茶"],a:1,e:"嶺南炎熱潮濕。五花茶溫和祛濕，廿四味對怕苦的人太苦。"}],
+  card:{t:"五花茶的傳說",x:"相傳五嶺山下大水之後好多人唔舒服，老婆婆摘咗路邊五種花熬水。五花係金銀花、菊花、木棉花、槐花同葛花。"},
+  thanks:"花香好清新，一啲都唔苦！我精神返晒！"},
+ {id:"cold-tea",npc:{name:"明哥",role:"1960年代工廠工人",look:"factory"},
+  problem:"工廠又焗又多棉絮，我喉嚨痛、頭又痛。但聽日仲要開工，唔敢請假……",
+  choices:["cold-tea","sugarcane-root","old-hk"],hint:"明哥「喉嚨痛、頭痛」，要清清涼涼舒喉的茶！",
+  recipe:["honeysuckle","chrysanthemum","mint","licorice"],water:"mid",heat:"mid",
+  learn:"喉嚨痛可以揀有薄荷、金銀花的茶。<br>但涼茶唔可以代替睇醫生。<br>六十年代請假會少咗人工。",
+  nudge:"想想邊款清涼舒喉，同工人點解唔敢請假。",
+  quiz:[{q:"明哥喉嚨痛、頭痛，邊款最對路？",o:["清甜的竹蔗茅根，適合怕苦","人情味的淡茶，適合送街坊","有薄荷、金銀花的感冒茶"],a:2,e:"感冒茶用薄荷同金銀花，清涼舒喉。唔舒服最緊要睇醫生。"},
+        {q:"六十年代好多工人病咗都唔敢請假，主要因為？",o:["請假會少咗人工，生活更難","工時短，請一日都唔影響收入","有病假津貼，請假反而多人工"],a:0,e:"當時工作時間長，小病都去涼茶舖飲一碗，唔敢請假扣人工。"}],
+  card:{t:"工廠年代的涼茶",x:"六十年代工人工作時間長，小病都唔敢請假，就去涼茶舖飲一碗。東華三院這些機構亦會贈醫施藥。<br>遊戲簡化，唔係完整藥方。"},
+  thanks:"喉嚨舒服好多！聽日開工都有力，多謝你！"},
+ {id:"jigucao-tea",npc:{name:"美姨",role:"愛食火鍋的街坊",look:"auntie"},
+  problem:"我連續幾晚食火鍋同炸雞，而家口乾、好攰，個肚都唔多舒服……",
+  choices:["jigucao-tea","five-flower","three-winter"],hint:"美姨係「食得太油膩」，要日常祛濕調理的茶！",
+  recipe:["jigucao","selfheal","rocksugar"],water:"mid",heat:"low",
+  learn:"食得多煎炸，唔代表要飲最苦的茶。<br>雞骨草茶係日常祛濕。<br>身體唔舒服，涼茶代替唔到醫生。",
+  nudge:"想想係咪越苦越好，同美姨同阿晴的需要有咩分別。",
+  quiz:[{q:"飲涼茶，邊個講法先啱？",o:["越苦越有效，所以日日飲","邊款出名就飲邊款","要睇身體狀況，唔係越苦越好"],a:2,e:"雞骨草茶用嚟日常調理。唔舒服就要睇醫生，唔好靠涼茶硬頂。"},
+        {q:"美姨同阿晴都想祛濕。美姨食得多火鍋炸雞，點解更啱雞骨草茶？",o:["佢要日常調理，五花茶就溫和啲","佢最怕苦，要最甜的竹蔗茅根","佢喺碼頭搬貨，要最苦的廿四味"],a:0,e:"煎炸容易令人覺得熱氣。雞骨草茶係日常祛濕，仍然唔係越苦越好。"}],
+  card:{t:"食得健康最重要",x:"香港濕熱，再加上煎炸食物，就容易覺得熱氣。雞骨草茶只係日常調理，代替唔到睇醫生。"},
+  thanks:"舒服返好多！我以後要少食炸雞，多食菜！"},
+ {id:"twenty-four",pick:true,npc:{name:"強叔",role:"1950年代碼頭工人",look:"docker"},
+  problem:"我喺碼頭搬貨，日日曬太陽、成身汗。苦啲唔緊要，最緊要夠力！",
+  choices:["twenty-four","sugarcane-root","five-flower"],hint:"強叔話「苦啲唔緊要」，要藥材好多、好濃的茶！",
+  recipe:["herbBundle","selfheal","jigucao","rocksugar"],water:"high",heat:"low",
+  learn:"「廿四」即係藥材好多，唔係一定剛好24種。<br>碼頭工人日頭做重活，先常飲這碗苦茶。<br>藥材多就要細火慢熬。",
+  nudge:"想想「廿四」係咪一定剛好一個數目，同強叔要清甜定夠力。",
+  quiz:[{q:"「廿四味」的「廿四」係咩意思？",o:["藥材好多，唔一定剛好24種","藥方規定一定要剛好24種","廿四味即係二十四種花，所以香"],a:0,e:"「廿四」係概數，意思係藥材多、味道濃。"},
+        {q:"強叔話苦啲唔緊要。點解唔好揀竹蔗茅根？",o:["竹蔗茅根更苦，唔適合碼頭工人","佢要夠力的濃茶，竹蔗茅根太清甜","碼頭工人只飲花茶，因為花茶更濃"],a:1,e:"以前碼頭工人日頭搬貨，常飲廿四味。老一輩話「食得苦，先得福」。"}],
+  card:{t:"食得苦，先得福",x:"廿四味係最苦的涼茶之一。以前碼頭工人日頭搬貨，常飲這碗苦茶。老一輩話：「食得苦，先得福」。<br>遊戲簡化，唔係完整藥方。"},
+  thanks:"夠苦！夠力！下晝搬貨都唔怕，多謝師傅！"},
+ {id:"three-winter",npc:{name:"俊彥",role:"科學學會學生",look:"science"},
+  problem:"我係科學學會會員，想知傳統涼茶同科學研究有咩關係？我喉嚨都有啲痛……",
+  choices:["three-winter","twenty-four","old-hk"],hint:"俊彥鍾意「科學研究」，有一款茶係科學家研究出來的！",
+  recipe:["honeysuckle","selfheal","licorice"],water:"mid",heat:"mid",
+  learn:"三冬茶同植物學家胡秀英教授有關。<br>傳統經驗可以同科學一齊研究。<br>有花朵的茶要用中火，唔好煲焦。",
+  nudge:"想想胡教授研究啲咩，同傳統可唔可以同科學一齊睇。",
+  quiz:[{q:"胡秀英教授主要研究啲咩？",o:["香港的天氣同氣候","香港本土植物","涼茶舖的歷史同建築"],a:1,e:"胡秀英教授係植物學家，研究香港本土植物，研製出三冬茶。"},
+        {q:"三冬茶的故事最想講咩？",o:["傳說講過就一定真，科學只係事後補口","傳統同科學要分開，唔可以一齊研究","傳統經驗可以同科學一齊研究"],a:2,e:"傳統知識加上科學研究，先會變成更清楚的知識。"}],
+  card:{t:"科學家與涼茶",x:"植物學家胡秀英教授細個時病重，靠草藥救返。長大後研究香港本土植物，研製出三冬茶。<br>遊戲簡化，唔係完整藥方。"},
+  thanks:"原來傳統同科學可以合作！我要返去同學會分享！"},
+ {id:"old-hk",npc:{name:"華叔",role:"舊香港涼茶舖師傅",look:"master"},
+  problem:"就收舖喇，門口有個生病又冇錢的小朋友……我哋煲碗淡茶送俾佢！今年制水，要慳水呀！",
+  choices:["old-hk","twenty-four","three-winter"],hint:"華叔想送一碗「淡茶」，充滿人情味的那一款！",
+  recipe:["licorice","rocksugar","chrysanthemum"],water:"low",heat:"low",
+  learn:"淡茶用甘草、冰糖、菊花，清淡少水。<br>1963年制水，四日先供水一次。<br>涼茶舖係街坊互相幫忙的地方。",
+  nudge:"想想涼茶舖係咪只賣茶，同制水的時候要唔要慳水。",
+  quiz:[{q:"以前的涼茶舖，除咗賣茶，仲係咩地方？",o:["只負責賣茶，街坊唔會喺度傾偈","街坊傾偈、互相幫忙的地方","主要係醫生駐診的診所"],a:1,e:"涼茶舖係街坊傾偈、互相照顧的地方。"},
+        {q:"1963年制水，同華叔煲「淡茶」有咩關係？",o:["四日先供水一次，所以要慳水","制水只係限制泳灘，屋企用水冇影響","水供應充足，淡茶只係因為味道淡"],a:0,e:"當時四日先供水一次，大家排隊儲水。師傅仍然煲碗淡茶送人。2006年，涼茶列入國家級非物質文化遺產。"}],
+  card:{t:"涼茶舖的人情味",x:"五六十年代，涼茶師傅會送淡茶俾有需要的人。2006年，涼茶列入國家級非物質文化遺產。<br>遊戲簡化，唔係完整藥方。"},
+  thanks:"你真係有心的小師傅！涼茶的人情味，就靠你哋傳落去！"}
+];
+
+/* =========================================================
+   2. 音樂與音效引擎（Web Audio 即時合成）
+   ========================================================= */
+const Snd = (() => {
+  let ctx=null, master, musicBus, sfxBus, echoIn, noiseBuf;
+  let musicOn=true, sfxOn=true, cur=null, curName="", step=0, nextT=0, timer=null;
+  let pourNode=null, fireNode=null;
+  const N={}; ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"].forEach((n,i)=>{for(let o=1;o<8;o++)N[n+o]=440*Math.pow(2,((o+1)*12+i-69)/12);});
+  function init(){
+    if(ctx){ if(ctx.state==="suspended") ctx.resume().catch(()=>{}); return true; }
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    ctx=new AC();
+    const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; comp.connect(ctx.destination);
+    master=ctx.createGain(); master.gain.value=0.9; master.connect(comp);
+    musicBus=ctx.createGain(); musicBus.gain.value=musicOn?0.45:0; musicBus.connect(master);
+    sfxBus=ctx.createGain(); sfxBus.gain.value=sfxOn?0.85:0; sfxBus.connect(master);
+    const dl=ctx.createDelay(); dl.delayTime.value=0.28; const fb=ctx.createGain(); fb.gain.value=0.28; const wet=ctx.createGain(); wet.gain.value=0.25;
+    echoIn=ctx.createGain(); echoIn.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(musicBus);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    timer=setInterval(()=>{ if(cur&&musicOn) sched(); },25);
+    return true;
+  }
+  const g=(v)=>{const n=ctx.createGain(); n.gain.value=v; return n;};
+  function env(node,t,a,peak,dec){ node.gain.setValueAtTime(0.0001,t); node.gain.linearRampToValueAtTime(peak,t+a); node.gain.exponentialRampToValueAtTime(0.0001,t+a+dec); }
+  function osc(type,f,t,dur,dest){ const o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); o.connect(dest); o.start(t); o.stop(t+dur+0.05); return o; }
+  function noise(t,dur,dest){ const s=ctx.createBufferSource(); s.buffer=noiseBuf; s.loop=true; s.connect(dest); s.start(t); s.stop(t+dur+0.05); return s; }
+  // ---- 樂器 ----
+  const I = {
+    zheng(t,f,dur,vol,dest){ // 古箏撥弦
+      const amp=g(0); env(amp,t,0.004,vol,Math.max(0.25,dur));
+      const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(f*7,t); lp.frequency.exponentialRampToValueAtTime(f*1.6,t+dur);
+      lp.connect(amp); amp.connect(dest); amp.connect(echoIn);
+      const o1=osc("triangle",f*1.025,t,dur+0.3,lp); o1.frequency.exponentialRampToValueAtTime(f,t+0.04);
+      const sg=g(0.28); sg.connect(lp); const o2=osc("sawtooth",f,t,dur+0.3,sg);
+    },
+    chip(t,f,dur,vol,dest){ const amp=g(0); env(amp,t,0.006,vol,dur); const lp=ctx.createBiquadFilter(); lp.frequency.value=2600; lp.connect(amp); amp.connect(dest); osc("square",f,t,dur,lp); },
+    bell(t,f,dur,vol,dest){ const amp=g(0); env(amp,t,0.003,vol,dur); amp.connect(dest); amp.connect(echoIn); osc("sine",f,t,dur,amp); const a2=g(0.35); a2.connect(amp); osc("sine",f*2.76,t,dur*0.5,a2); },
+    flute(t,f,dur,vol,dest){ const amp=g(0); amp.gain.setValueAtTime(0.0001,t); amp.gain.linearRampToValueAtTime(vol,t+0.06); amp.gain.setValueAtTime(vol,t+dur*0.7); amp.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.1);
+      amp.connect(dest); amp.connect(echoIn); const o=osc("sine",f,t,dur+0.15,amp); const lfo=ctx.createOscillator(); lfo.frequency.value=5.5; const lg=g(f*0.012); lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t+dur+0.15);
+      const nb=ctx.createBiquadFilter(); nb.type="bandpass"; nb.frequency.value=f*2; nb.Q.value=3; const na=g(vol*0.25); nb.connect(na); na.connect(amp); noise(t,dur,nb); }
+  };
+  function bass(t,f,dur,vol){ const amp=g(0); env(amp,t,0.01,vol,dur); amp.connect(musicBus); osc("triangle",f,t,dur,amp); const s=g(0.6); s.connect(amp); osc("sine",f/2,t,dur,s); }
+  function pad(t,fs,dur,vol){ fs.forEach(f=>{ const amp=g(0); amp.gain.setValueAtTime(0.0001,t); amp.gain.linearRampToValueAtTime(vol,t+0.35); amp.gain.setValueAtTime(vol,t+dur-0.3); amp.gain.linearRampToValueAtTime(0.0001,t+dur);
+      const lp=ctx.createBiquadFilter(); lp.frequency.value=1200; lp.connect(amp); amp.connect(musicBus); osc("sine",f,t,dur,lp); osc("triangle",f*1.004,t,dur,lp); }); }
+  function kick(t,vol,dest){ const amp=g(0); env(amp,t,0.002,vol,0.2); amp.connect(dest); const o=osc("sine",150,t,0.25,amp); o.frequency.exponentialRampToValueAtTime(42,t+0.14); }
+  function snare(t,vol,dest){ const amp=g(0); env(amp,t,0.002,vol,0.13); const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=1400; hp.connect(amp); amp.connect(dest); noise(t,0.16,hp); const a2=g(0); env(a2,t,0.002,vol*0.6,0.07); a2.connect(dest); osc("triangle",190,t,0.1,a2); }
+  function hat(t,vol,open,dest){ const amp=g(0); env(amp,t,0.001,vol,open?0.16:0.035); const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=7500; hp.connect(amp); amp.connect(dest); noise(t,0.2,hp); }
+  function wood(t,vol,f,dest){ const amp=g(0); env(amp,t,0.001,vol,0.07); amp.connect(dest); const o=osc("sine",f,t,0.09,amp); o.frequency.exponentialRampToValueAtTime(f*0.6,t+0.06); }
+  // ---- 樂曲（16分音符，每小節16格） ----
+  const tk=(s)=>s.trim().split(/\s+/);
+  const SONGS = {
+    shop:{bpm:104,bars:4,voices:[{inst:"zheng",vol:0.2,len:3,n:tk(`
+      E5 . G5 . A5 . G5 E5 D5 . E5 . C5 . . .
+      D5 . E5 G5 A5 . C6 . A5 . G5 . E5 . . .
+      G5 . A5 . G5 E5 D5 . E5 . D5 C5 A4 . . .
+      C5 . D5 . E5 . G5 E5 D5 . . . C5 . . .`)}],
+      chords:[["C4","E4","G4"],["A3","C4","E4"],["F3","A3","C4"],["G3","B3","D4"]],roots:["C3","A2","F2","G2"],padVol:0.035,bassVol:0.2,
+      bassPat:[[0,1,6],[8,1.5,6]],drums:{k:"x.......x.......",s:"....x.......x...",h:"..x...x...x...x.",w:"x..x..x...x..x.."}},
+    action:{bpm:140,bars:4,arp:true,voices:[{inst:"zheng",vol:0.2,len:2,n:tk(`
+      A4 C5 D5 E5 . E5 G5 . E5 D5 C5 D5 . . . .
+      E5 G5 A5 . G5 E5 . D5 E5 . C5 . A4 . . .
+      A4 C5 D5 E5 . G5 A5 . C6 A5 G5 E5 . D5 . .
+      E5 D5 C5 D5 . E5 . . A4 . . . G4 . A4 .`)}],
+      chords:[["A3","C4","E4"],["F3","A3","C4"],["C4","E4","G4"],["G3","B3","D4"]],roots:["A2","F2","C3","G2"],padVol:0.025,bassVol:0.22,
+      bassPat:[[0,1,2],[2,2,2],[4,1,2],[6,2,2],[8,1,2],[10,2,2],[12,1.5,2],[14,2,2]],drums:{k:"x...x...x...x...",s:"....x.......x..x",h:"x.x.x.x.x.x.x.xo"}},
+    brew:{bpm:112,bars:4,voices:[{inst:"flute",vol:0.12,len:3,n:tk(`
+      A4 . . C5 . . D5 . E5 . . . D5 . C5 .
+      D5 . . E5 . . G5 . E5 . D5 . C5 . . .
+      A4 . . C5 . . D5 . E5 . G5 . A5 . . .
+      G5 . E5 . D5 . C5 . D5 . . . . . . .`)}],
+      chords:[["A3","C4","E4"],["D3","F3","A3"],["F3","A3","C4"],["E3","G3","B3"]],roots:["A2","D2","F2","E2"],padVol:0.03,bassVol:0.18,
+      bassPat:[[0,1,6],[6,1,2],[10,1.5,4]],drums:{k:"x.....x...x.....",s:"............x...",h:"x.x.x.x.x.x.x.x.",w:"...x.......x...."}},
+    quiz:{bpm:92,bars:4,voices:[{inst:"bell",vol:0.14,len:4,n:tk(`
+      C5 . E5 . G5 . E5 . A5 . G5 . E5 . . .
+      D5 . E5 . G5 . A5 . G5 . E5 . D5 . . .
+      C5 . E5 . G5 . C6 . A5 . G5 . E5 . . .
+      D5 . E5 . D5 . C5 . . . . . . . . .`)}],
+      chords:[["C4","E4","G4"],["G3","B3","D4"],["A3","C4","E4"],["G3","B3","D4"]],roots:["C3","G2","A2","G2"],padVol:0.03,bassVol:0.14,
+      bassPat:[[0,1,8],[8,1.5,8]],drums:{k:"x.......x.......",h:"....x.......x..."}}
+  };
+  function sched(){
+    const spb=60/cur.bpm/4;
+    if(nextT<ctx.currentTime-0.2) nextT=ctx.currentTime+0.05;
+    while(nextT<ctx.currentTime+0.12){ playStep(step,nextT,spb); nextT+=spb; step=(step+1)%(cur.bars*16); }
+  }
+  function playStep(s,t,spb){
+    const bar=Math.floor(s/16), sb=s%16, song=cur;
+    song.voices.forEach(v=>{ const tok=v.n[s]; if(tok&&tok!=="."&&N[tok]) I[v.inst](t,N[tok],v.len*spb,v.vol,musicBus); });
+    const ch=song.chords[bar%song.chords.length];
+    if(sb===0) pad(t,ch.map(n=>N[n]),16*spb,song.padVol);
+    if(song.arp && sb%2===0) I.chip(t,N[ch[(sb/2)%3]]*2,spb*1.2,0.035,musicBus);
+    song.bassPat.forEach(([o,m,d])=>{ if(o===sb) bass(t,N[song.roots[bar%song.roots.length]]*m,d*spb,song.bassVol); });
+    const D=song.drums;
+    if(D.k&&D.k[sb]==="x") kick(t,0.55,musicBus);
+    if(D.s&&D.s[sb]==="x") snare(t,0.2,musicBus);
+    if(D.h&&D.h[sb]!=="."&&D.h[sb]) hat(t,0.06,D.h[sb]==="o",musicBus);
+    if(D.w&&D.w[sb]==="x") wood(t,0.09,sb%4===0?820:1080,musicBus);
+  }
+  function music(name){ curName=name; if(!init()) return; if(cur===SONGS[name]) return; cur=SONGS[name]; step=0; nextT=ctx.currentTime+0.08; }
+  // ---- 音效 ----
+  function tone(f,dl,dur,vol,type="sine",slide){ if(!init()||!sfxOn) return; const t=ctx.currentTime+dl; const amp=g(0); env(amp,t,0.006,vol,dur); amp.connect(sfxBus); const o=osc(type,f,t,dur,amp); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur); }
+  function nz(dl,dur,f1,f2,vol,type="bandpass"){ if(!init()||!sfxOn) return; const t=ctx.currentTime+dl; const amp=g(0); env(amp,t,0.01,vol,dur); const bp=ctx.createBiquadFilter(); bp.type=type; bp.Q.value=1.4; bp.frequency.setValueAtTime(f1,t); bp.frequency.exponentialRampToValueAtTime(f2,t+dur); bp.connect(amp); amp.connect(sfxBus); noise(t,dur,bp); }
+  const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1568,1760];
+  const S = {
+    tap(){ tone(900,0,0.05,0.2,"triangle",600); },
+    whoosh(){ nz(0,0.3,300,2400,0.25); },
+    pop(combo){ const f=PENTA[Math.min(PENTA.length-1,combo-1)]; if(!init()||!sfxOn) return; I.zheng(ctx.currentTime,f,0.3,0.35,sfxBus); tone(f*2,0.05,0.18,0.12,"sine"); },
+    bad(){ tone(260,0,0.22,0.28,"square",120); nz(0,0.12,400,200,0.25); },
+    hurt(){ tone(520,0,0.08,0.25,"triangle",300); tone(330,0.08,0.25,0.25,"triangle",140); },
+    beep(){ tone(660,0,0.12,0.25,"square"); },
+    go(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.05,0.3,0.2,"square")); },
+    correct(){ tone(784,0,0.12,0.28,"triangle"); tone(1175,0.1,0.28,0.28,"triangle"); },
+    wrong(){ tone(330,0,0.15,0.25,"sawtooth",300); tone(247,0.14,0.3,0.25,"sawtooth",200); },
+    ding(){ if(!init()||!sfxOn) return; I.bell(ctx.currentTime,1318.5,0.9,0.3,sfxBus); I.bell(ctx.currentTime+0.08,1760,0.9,0.22,sfxBus); },
+    star(i){ if(!init()||!sfxOn) return; I.bell(ctx.currentTime,[1046.5,1318.5,1568][i]||1568,0.7,0.35,sfxBus); nz(0,0.25,3000,8000,0.12,"highpass"); },
+    card(){ if(!init()||!sfxOn) return; [1046.5,1318.5,1568,2093,2637].forEach((f,i)=>I.bell(ctx.currentTime+i*0.06,f,0.6,0.18,sfxBus)); },
+    fanfare(){ if(!init()||!sfxOn) return; const t=ctx.currentTime; [[523.25,0],[659.25,0.12],[783.99,0.24],[1046.5,0.4],[880,0.62],[1046.5,0.76]].forEach(([f,d],i)=>{ I.chip(t+d,f,i>2?0.4:0.14,0.16,sfxBus); I.zheng(t+d,f,0.4,0.22,sfxBus); }); [0,0.06,0.12,0.18].forEach(d=>snare(t+0.3+d,0.12,sfxBus)); kick(t+0.4,0.5,sfxBus); },
+    fail(){ [392,370,349,330].forEach((f,i)=>tone(f,i*0.22,i===3?0.6:0.22,0.22,"triangle",i===3?260:null)); },
+    splash(){ nz(0,0.5,1800,400,0.4); for(let i=0;i<5;i++) tone(400+Math.random()*600,0.05+i*0.05,0.08,0.12,"sine",900); },
+    bubble(){ const f=300+Math.random()*500; tone(f,0,0.07,0.09,"sine",f*1.8); },
+    rattle(){ for(let i=0;i<4;i++){ if(!init()||!sfxOn) return; wood(ctx.currentTime+i*0.05,0.12,1400+Math.random()*300,sfxBus);} },
+    fire(){ nz(0,0.35,200,900,0.3,"lowpass"); },
+    startPour(){ if(!init()||!sfxOn||pourNode) return; const amp=g(0); amp.gain.linearRampToValueAtTime(0.22,ctx.currentTime+0.08); const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=900; bp.Q.value=0.9;
+      const lfo=ctx.createOscillator(); lfo.frequency.value=7; const lg=g(350); lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
+      const s=ctx.createBufferSource(); s.buffer=noiseBuf; s.loop=true; s.connect(bp); bp.connect(amp); amp.connect(sfxBus); s.start(); pourNode={s,amp,lfo}; },
+    stopPour(){ if(!pourNode) return; const p=pourNode; pourNode=null; p.amp.gain.setTargetAtTime(0,ctx.currentTime,0.05); setTimeout(()=>{try{p.s.stop();p.lfo.stop();}catch(e){}},300); },
+    setFire(level){ if(!init()) return; if(!fireNode){ const amp=g(0); const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=500; const s=ctx.createBufferSource(); s.buffer=noiseBuf; s.loop=true; s.connect(lp); lp.connect(amp); amp.connect(sfxBus); s.start(); fireNode={s,amp,lp}; }
+      fireNode.amp.gain.setTargetAtTime(sfxOn?0.04+level*0.0022:0,ctx.currentTime,0.08); fireNode.lp.frequency.setTargetAtTime(300+level*9,ctx.currentTime,0.08); },
+    stopFire(){ if(!fireNode) return; const f=fireNode; fireNode=null; f.amp.gain.setTargetAtTime(0,ctx.currentTime,0.06); setTimeout(()=>{try{f.s.stop();}catch(e){}},400); }
+  };
+  return Object.assign(S,{
+    init, music,
+    toggleMusic(){ musicOn=!musicOn; if(init()){ musicBus.gain.setTargetAtTime(musicOn?0.45:0,ctx.currentTime,0.05); nextT=ctx.currentTime+0.05; } return musicOn; },
+    toggleSfx(){ sfxOn=!sfxOn; if(init()) sfxBus.gain.setTargetAtTime(sfxOn?0.85:0,ctx.currentTime,0.05); if(sfxOn) S.tap(); return sfxOn; },
+    suspend(){ if(ctx) ctx.suspend(); }, resume(){ if(ctx) ctx.resume().catch(()=>{}); }
+  });
+})();
+
+/* =========================================================
+   3. 卡通繪圖（全部 Canvas 自繪）
+   ========================================================= */
+const INK="#3b2a1a";
+function outline(c,w){ c.lineWidth=w; c.strokeStyle=INK; c.lineJoin="round"; c.lineCap="round"; c.stroke(); }
+function face(c,x,y,s,mood="happy"){
+  [-1,1].forEach(k=>{
+    c.beginPath(); c.ellipse(x+k*s*0.34,y-s*0.02,s*0.2,s*0.22,0,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); outline(c,Math.max(2,s*0.05));
+    c.beginPath(); c.arc(x+k*s*0.36,y+s*0.02,s*0.11,0,Math.PI*2); c.fillStyle=INK; c.fill();
+    c.beginPath(); c.arc(x+k*s*0.4,y-s*0.04,s*0.04,0,Math.PI*2); c.fillStyle="#fff"; c.fill();
+  });
+  c.fillStyle="rgba(255,120,130,.6)"; [-1,1].forEach(k=>{ c.beginPath(); c.ellipse(x+k*s*0.55,y+s*0.2,s*0.14,s*0.08,0,0,Math.PI*2); c.fill(); });
+  c.beginPath();
+  if(mood==="open"){ c.fillStyle="#b23a2a"; c.ellipse(x,y+s*0.28,s*0.16,s*0.14,0,0,Math.PI*2); c.fill(); outline(c,s*0.05); }
+  else if(mood==="sad"){ c.strokeStyle=INK; c.lineWidth=Math.max(2,s*0.07); c.lineCap="round"; c.beginPath(); c.arc(x,y+s*0.42,s*0.16,Math.PI*1.15,Math.PI*1.85); c.stroke(); }
+  else { c.strokeStyle=INK; c.lineWidth=Math.max(2,s*0.07); c.lineCap="round"; c.beginPath(); c.arc(x,y+s*0.14,s*0.16,Math.PI*0.15,Math.PI*0.85); c.stroke(); }
+}
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function petals(c,x,y,r,n,col,len,wid,rot=0){ for(let i=0;i<n;i++){ const a=rot+i*Math.PI*2/n; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.ellipse(0,-r*len*0.55,r*wid,r*len*0.55,0,0,Math.PI*2); c.fillStyle=col; c.fill(); outline(c,r*0.06); c.restore(); } }
+function leaf(c,x,y,r,ang,col){ c.save(); c.translate(x,y); c.rotate(ang); c.beginPath(); c.moveTo(0,r); c.quadraticCurveTo(r*0.75,0,0,-r); c.quadraticCurveTo(-r*0.75,0,0,r); c.fillStyle=col; c.fill(); outline(c,r*0.1); c.beginPath(); c.moveTo(0,r*0.85); c.lineTo(0,-r*0.7); c.lineWidth=r*0.06; c.strokeStyle="rgba(59,42,26,.45)"; c.stroke(); c.restore(); }
+function stick(c,x1,y1,x2,y2,w,col,seg){ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.lineWidth=w+5; c.strokeStyle=INK; c.lineCap="round"; c.stroke(); c.lineWidth=w; c.strokeStyle=col; c.stroke();
+  if(seg){ for(let i=1;i<seg;i++){ const t=i/seg, px=x1+(x2-x1)*t, py=y1+(y2-y1)*t, a=Math.atan2(y2-y1,x2-x1)+Math.PI/2; c.beginPath(); c.moveTo(px-Math.cos(a)*w/2,py-Math.sin(a)*w/2); c.lineTo(px+Math.cos(a)*w/2,py+Math.sin(a)*w/2); c.lineWidth=2.5; c.strokeStyle=INK; c.stroke(); } } }
+function drawHerb(c,id,x,y,r){
+  const img=ART.herbs[id];
+  if(img){ const s=r*2.2; c.drawImage(img,x-s/2,y-s/2,s,s); return; }
+  c.save();
+  switch(id){
+    case "honeysuckle":
+      stick(c,x,y+r*0.9,x,y+r*0.2,r*0.12,"#6aa84f");
+      [[-0.55,-0.5],[0,-0.75],[0.55,-0.5]].forEach(([dx,dy],i)=>{ c.save(); c.translate(x+dx*r*0.6,y); c.rotate(dx*0.9); c.beginPath(); c.ellipse(0,dy*r*0.55,r*0.2,r*0.62,0,0,Math.PI*2); c.fillStyle=i===1?"#fff6c8":"#ffe27a"; c.fill(); outline(c,r*0.07); c.restore(); });
+      face(c,x,y-r*0.38,r*0.42); break;
+    case "chrysanthemum":
+      petals(c,x,y,r,16,"#ffd23f",1.0,0.17); petals(c,x,y,r*0.7,12,"#ffe680",0.9,0.17,0.2);
+      c.beginPath(); c.arc(x,y,r*0.34,0,Math.PI*2); c.fillStyle="#f5a623"; c.fill(); outline(c,r*0.06); face(c,x,y,r*0.36); break;
+    case "kapok":
+      petals(c,x,y,r,5,"#ef4b3a",1.0,0.42); c.beginPath(); c.arc(x,y,r*0.32,0,Math.PI*2); c.fillStyle="#ffcf5a"; c.fill(); outline(c,r*0.06); face(c,x,y,r*0.34); break;
+    case "sophora":
+      [[-0.45,0.1],[0.45,0.1],[0,-0.4],[-0.2,0.5],[0.25,0.48]].forEach(([dx,dy])=>{ petals(c,x+dx*r,y+dy*r,r*0.32,5,"#fff3d1",0.9,0.4); c.beginPath(); c.arc(x+dx*r,y+dy*r,r*0.08,0,Math.PI*2); c.fillStyle="#b9d36a"; c.fill(); });
+      face(c,x,y+r*0.05,r*0.34); break;
+    case "pueraria":
+      leaf(c,x-r*0.25,y,r*0.9,-0.5,"#5aa34a"); leaf(c,x+r*0.25,y,r*0.9,0.5,"#76bd57"); face(c,x,y+r*0.05,r*0.38); break;
+    case "mint":
+      leaf(c,x-r*0.32,y+r*0.1,r*0.75,-0.7,"#8fdc7a"); leaf(c,x+r*0.32,y+r*0.1,r*0.75,0.7,"#8fdc7a"); leaf(c,x,y-r*0.2,r*0.8,0,"#a9ec8f"); face(c,x,y,r*0.32); break;
+    case "selfheal":
+      for(let i=0;i<5;i++){ const yy=y+r*0.7-i*r*0.32, w=r*(0.62-i*0.08); c.beginPath(); c.ellipse(x,yy,w,r*0.24,0,0,Math.PI*2); c.fillStyle=i%2?"#8a5a34":"#a8703f"; c.fill(); outline(c,r*0.06); }
+      c.beginPath(); c.ellipse(x,y-r*0.75,r*0.18,r*0.2,0,0,Math.PI*2); c.fillStyle="#8a5a34"; c.fill(); outline(c,r*0.06); face(c,x,y+r*0.1,r*0.36); break;
+    case "jigucao":
+      c.beginPath(); for(let i=0;i<4;i++){ c.moveTo(x-r*0.8,y-r*0.5+i*r*0.32); c.bezierCurveTo(x-r*0.2,y-r*0.9+i*r*0.4,x+r*0.2,y+r*0.2+i*r*0.1,x+r*0.85,y-r*0.4+i*r*0.35); }
+      c.lineWidth=r*0.2; c.strokeStyle=INK; c.stroke(); c.lineWidth=r*0.12; c.strokeStyle="#9b6b3c"; c.stroke();
+      rr(c,x-r*0.3,y-r*0.15,r*0.6,r*0.42,r*0.1); c.fillStyle="#e4c08a"; c.fill(); outline(c,r*0.06); face(c,x,y+r*0.02,r*0.3); break;
+    case "sugarcane":
+      stick(c,x-r*0.55,y+r*0.8,x+r*0.35,y-r*0.85,r*0.36,"#b5d36b",4); stick(c,x+r*0.05,y+r*0.85,x+r*0.75,y-r*0.6,r*0.3,"#9cc456",3);
+      leaf(c,x+r*0.45,y-r*0.95,r*0.4,0.6,"#5aa34a"); face(c,x-r*0.12,y,r*0.34); break;
+    case "imperatae":
+      for(let i=-2;i<=2;i++) stick(c,x+i*r*0.2,y+r*0.85,x+i*r*0.12,y-r*0.85,r*0.17,"#fbf3e2",3);
+      rr(c,x-r*0.55,y-r*0.1,r*1.1,r*0.3,r*0.1); c.fillStyle="#e2513b"; c.fill(); outline(c,r*0.06); face(c,x,y-r*0.45,r*0.34); break;
+    case "licorice":
+      c.beginPath(); c.arc(x,y,r*0.88,0,Math.PI*2); c.fillStyle="#9b5a2e"; c.fill(); outline(c,r*0.08);
+      c.beginPath(); c.arc(x,y,r*0.72,0,Math.PI*2); c.fillStyle="#f6d77d"; c.fill();
+      c.strokeStyle="rgba(155,90,46,.55)"; c.lineWidth=r*0.04; for(let i=0;i<12;i++){ const a=i*Math.PI/6; c.beginPath(); c.moveTo(x+Math.cos(a)*r*0.15,y+Math.sin(a)*r*0.15); c.lineTo(x+Math.cos(a)*r*0.68,y+Math.sin(a)*r*0.68); c.stroke(); }
+      c.beginPath(); c.arc(x,y,r*0.42,0,Math.PI*2); c.stroke(); face(c,x,y,r*0.38); break;
+    case "rocksugar":
+      c.beginPath(); c.moveTo(x-r*0.7,y-r*0.3); c.lineTo(x-r*0.1,y-r*0.8); c.lineTo(x+r*0.75,y-r*0.45); c.lineTo(x+r*0.7,y+r*0.5); c.lineTo(x,y+r*0.85); c.lineTo(x-r*0.75,y+r*0.45); c.closePath();
+      c.fillStyle="#e9f7ff"; c.fill(); outline(c,r*0.08); c.beginPath(); c.moveTo(x-r*0.45,y-r*0.35); c.lineTo(x-r*0.1,y-r*0.6); c.lineWidth=r*0.1; c.strokeStyle="#fff"; c.stroke();
+      c.beginPath(); c.moveTo(x-r*0.1,y-r*0.8); c.lineTo(x,y-r*0.05); c.lineTo(x+r*0.7,y+r*0.5); c.moveTo(x,y-r*0.05); c.lineTo(x-r*0.75,y+r*0.45); c.lineWidth=r*0.04; c.strokeStyle="rgba(59,42,26,.35)"; c.stroke(); face(c,x,y+r*0.25,r*0.34); break;
+    case "water":
+      c.beginPath(); c.moveTo(x,y-r*0.95); c.bezierCurveTo(x+r*0.35,y-r*0.4,x+r*0.8,y,x+r*0.75,y+r*0.35); c.arc(x,y+r*0.35,r*0.75,0,Math.PI); c.bezierCurveTo(x-r*0.8,y,x-r*0.35,y-r*0.4,x,y-r*0.95);
+      c.fillStyle="#6cc6f2"; c.fill(); outline(c,r*0.08); c.beginPath(); c.ellipse(x-r*0.32,y+r*0.05,r*0.1,r*0.22,0.4,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); face(c,x,y+r*0.35,r*0.4); break;
+    case "pot":
+      c.beginPath(); c.moveTo(x+r*0.55,y); c.quadraticCurveTo(x+r*1.0,y-r*0.2,x+r*0.95,y-r*0.65); c.lineWidth=r*0.24; c.strokeStyle=INK; c.stroke(); c.lineWidth=r*0.14; c.strokeStyle="#d9853b"; c.stroke();
+      c.beginPath(); c.ellipse(x,y+r*0.2,r*0.72,r*0.62,0,0,Math.PI*2); c.fillStyle="#e09045"; c.fill(); outline(c,r*0.08);
+      rr(c,x-r*0.42,y-r*0.6,r*0.84,r*0.3,r*0.1); c.fillStyle="#c97a33"; c.fill(); outline(c,r*0.07);
+      c.beginPath(); c.arc(x,y-r*0.72,r*0.13,0,Math.PI*2); c.fillStyle="#ffc23d"; c.fill(); outline(c,r*0.06);
+      c.beginPath(); c.ellipse(x-r*0.32,y,r*0.1,r*0.22,0.4,0,Math.PI*2); c.fillStyle="rgba(255,255,255,.6)"; c.fill(); face(c,x,y+r*0.2,r*0.4); break;
+    case "herbBundle":
+      rr(c,x-r*0.8,y-r*0.6,r*1.6,r*1.35,r*0.2); c.fillStyle="#e8cf9a"; c.fill(); outline(c,r*0.08);
+      c.beginPath(); c.moveTo(x,y-r*0.6); c.lineTo(x,y+r*0.75); c.moveTo(x-r*0.8,y+r*0.05); c.lineTo(x+r*0.8,y+r*0.05); c.lineWidth=r*0.1; c.strokeStyle="#c0392b"; c.stroke();
+      c.beginPath(); c.ellipse(x-r*0.18,y-r*0.72,r*0.2,r*0.12,-0.5,0,Math.PI*2); c.ellipse(x+r*0.18,y-r*0.72,r*0.2,r*0.12,0.5,0,Math.PI*2); c.fillStyle="#e2513b"; c.fill(); outline(c,r*0.05);
+      rr(c,x-r*0.62,y-r*0.42,r*0.5,r*0.36,r*0.06); c.fillStyle="#e2513b"; c.fill(); c.fillStyle="#fff"; c.font=`900 ${r*0.24}px sans-serif`; c.textAlign="center"; c.textBaseline="middle"; c.fillText("廿四",x-r*0.37,y-r*0.23);
+      face(c,x+r*0.38,y+r*0.38,r*0.3); break;
+    case "hempseed":
+      [[-0.4,0.2],[0.4,0.25],[0,-0.35],[-0.15,0.55],[0.3,-0.5],[-0.5,-0.3]].forEach(([dx,dy])=>{ c.beginPath(); c.ellipse(x+dx*r,y+dy*r,r*0.26,r*0.2,dx,0,Math.PI*2); c.fillStyle="#b9a27a"; c.fill(); outline(c,r*0.06); });
+      c.beginPath(); c.ellipse(x,y+r*0.05,r*0.42,r*0.34,0,0,Math.PI*2); c.fillStyle="#cdb68a"; c.fill(); outline(c,r*0.07); face(c,x,y+r*0.02,r*0.32); break;
+    case "monkfruit":
+      c.beginPath(); c.arc(x,y+r*0.08,r*0.8,0,Math.PI*2); c.fillStyle="#8b5a2b"; c.fill(); outline(c,r*0.08);
+      c.strokeStyle="rgba(59,42,26,.35)"; c.lineWidth=r*0.05; for(let i=-1;i<=1;i++){ c.beginPath(); c.ellipse(x+i*r*0.3,y+r*0.08,r*0.18,r*0.75,0,0,Math.PI*2); c.stroke(); }
+      leaf(c,x+r*0.2,y-r*0.8,r*0.3,0.8,"#5aa34a"); face(c,x,y+r*0.12,r*0.42); break;
+    case "mistletoe":
+      stick(c,x-r*0.8,y+r*0.6,x+r*0.8,y-r*0.6,r*0.18,"#7a4f2b"); leaf(c,x-r*0.3,y-r*0.25,r*0.42,-1.0,"#6aa84f"); leaf(c,x+r*0.35,y+r*0.15,r*0.42,1.9,"#6aa84f"); leaf(c,x+r*0.5,y-r*0.6,r*0.32,0.3,"#82c062");
+      c.beginPath(); c.arc(x,y+r*0.05,r*0.34,0,Math.PI*2); c.fillStyle="#e3c48f"; c.fill(); outline(c,r*0.06); face(c,x,y+r*0.02,r*0.3); break;
+    case "bug":
+      for(let i=3;i>=0;i--){ c.beginPath(); c.arc(x-r*0.55+i*r*0.36,y+Math.sin(i)*r*0.1,r*0.34,0,Math.PI*2); c.fillStyle=i===3?"#9be15d":"#7cc84a"; c.fill(); outline(c,r*0.07); }
+      c.beginPath(); c.moveTo(x+r*0.5,y-r*0.3); c.lineTo(x+r*0.4,y-r*0.7); c.moveTo(x+r*0.75,y-r*0.3); c.lineTo(x+r*0.85,y-r*0.7); outline(c,r*0.06);
+      c.fillStyle=INK; c.beginPath(); c.arc(x+r*0.48,y-r*0.05,r*0.06,0,Math.PI*2); c.arc(x+r*0.75,y-r*0.05,r*0.06,0,Math.PI*2); c.fill();
+      c.beginPath(); c.arc(x+r*0.62,y+r*0.1,r*0.1,0.1,Math.PI-0.1); outline(c,r*0.05); break;
+    case "rock":
+      c.beginPath(); c.moveTo(x-r*0.8,y+r*0.5); c.lineTo(x-r*0.6,y-r*0.3); c.lineTo(x-r*0.1,y-r*0.65); c.lineTo(x+r*0.55,y-r*0.45); c.lineTo(x+r*0.85,y+r*0.2); c.lineTo(x+r*0.5,y+r*0.65); c.closePath();
+      c.fillStyle="#9aa3ad"; c.fill(); outline(c,r*0.08); c.beginPath(); c.moveTo(x-r*0.3,y-r*0.3); c.lineTo(x+r*0.1,y-r*0.1); c.lineWidth=r*0.05; c.strokeStyle="rgba(59,42,26,.4)"; c.stroke();
+      c.fillStyle=INK; c.fillRect(x-r*0.3,y+r*0.05,r*0.16,r*0.06); c.fillRect(x+r*0.15,y+r*0.05,r*0.16,r*0.06); c.beginPath(); c.moveTo(x-r*0.12,y+r*0.35); c.lineTo(x+r*0.15,y+r*0.35); outline(c,r*0.05); break;
+  }
+  c.restore();
+}
+function drawPerson(c,x,y,r,sp,mood="happy"){
+  c.save();
+  // 身體
+  c.beginPath(); c.ellipse(x,y+r*1.55,r*1.2,r*0.8,0,Math.PI,Math.PI*2); c.lineTo(x+r*1.2,y+r*1.9); c.lineTo(x-r*1.2,y+r*1.9); c.closePath(); c.fillStyle=sp.shirt; c.fill(); outline(c,r*0.08);
+  if(sp.collar){ c.beginPath(); c.moveTo(x-r*0.45,y+r*0.82); c.lineTo(x,y+r*1.15); c.lineTo(x+r*0.45,y+r*0.82); c.lineTo(x+r*0.2,y+r*1.25); c.lineTo(x-r*0.2,y+r*1.25); c.closePath(); c.fillStyle=sp.collar; c.fill(); outline(c,r*0.06); }
+  if(sp.tie){ c.beginPath(); c.moveTo(x,y+r*0.95); c.lineTo(x+r*0.13,y+r*1.15); c.lineTo(x,y+r*1.75); c.lineTo(x-r*0.13,y+r*1.15); c.closePath(); c.fillStyle=sp.tie; c.fill(); outline(c,r*0.05); }
+  if(sp.towel){ c.beginPath(); c.moveTo(x-r*0.8,y+r*0.85); c.quadraticCurveTo(x,y+r*1.35,x+r*0.8,y+r*0.85); c.lineTo(x+r*0.55,y+r*1.7); c.lineTo(x+r*0.3,y+r*1.7); c.quadraticCurveTo(x,y+r*1.2,x-r*0.4,y+r*1.1); c.closePath(); c.fillStyle="#fbf6ea"; c.fill(); outline(c,r*0.06); }
+  // 頭髮後層
+  if(sp.style==="pigtails"){ [-1,1].forEach(k=>{ c.beginPath(); c.ellipse(x+k*r*1.0,y+r*0.25,r*0.32,r*0.5,k*0.3,0,Math.PI*2); c.fillStyle=sp.hair; c.fill(); outline(c,r*0.07); c.beginPath(); c.arc(x+k*r*0.88,y-r*0.12,r*0.12,0,Math.PI*2); c.fillStyle="#e2513b"; c.fill(); outline(c,r*0.05); }); }
+  if(sp.style==="bun"){ c.beginPath(); c.arc(x,y-r*1.05,r*0.38,0,Math.PI*2); c.fillStyle=sp.hair; c.fill(); outline(c,r*0.07); }
+  if(sp.style==="curly"){ for(let i=0;i<9;i++){ const a=Math.PI*0.9+i*Math.PI*1.2/8; c.beginPath(); c.arc(x+Math.cos(a)*r*0.98,y+Math.sin(a)*r*0.92,r*0.3,0,Math.PI*2); c.fillStyle=sp.hair; c.fill(); outline(c,r*0.06);} }
+  // 頭
+  [-1,1].forEach(k=>{ c.beginPath(); c.arc(x+k*r*0.98,y+r*0.08,r*0.2,0,Math.PI*2); c.fillStyle=sp.skin; c.fill(); outline(c,r*0.07); });
+  c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=sp.skin; c.fill(); outline(c,r*0.08);
+  // 頭髮前層
+  c.fillStyle=sp.hair;
+  if(sp.style==="bald"){ [-1,1].forEach(k=>{ c.beginPath(); c.ellipse(x+k*r*0.82,y-r*0.2,r*0.22,r*0.35,k*0.3,0,Math.PI*2); c.fill(); outline(c,r*0.06); }); }
+  else if(sp.style==="spiky"){ c.beginPath(); c.moveTo(x-r*1.02,y-r*0.05); for(let i=0;i<=7;i++){ const a=Math.PI+i*Math.PI/7; const rr2=i%2?r*1.3:r*1.0; c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2-r*0.05); } c.quadraticCurveTo(x,y-r*0.45,x-r*1.02,y-r*0.05); c.fill(); outline(c,r*0.07); }
+  else if(sp.style!=="curly"){ c.beginPath(); c.arc(x,y,r*1.03,Math.PI*1.02,Math.PI*1.98); c.quadraticCurveTo(x+r*0.5,y-r*0.25,x+r*0.1,y-r*0.45); c.quadraticCurveTo(x-r*0.4,y-r*0.2,x-r*1.02,y-r*0.05); c.fill(); outline(c,r*0.07); }
+  if(sp.cap){ c.beginPath(); c.arc(x,y-r*0.15,r*1.02,Math.PI,Math.PI*2); c.closePath(); c.fillStyle=sp.cap; c.fill(); outline(c,r*0.07); c.beginPath(); c.ellipse(x+r*0.35,y-r*0.15,r*0.85,r*0.16,0,0,Math.PI*2); c.fill(); outline(c,r*0.07); }
+  // 臉
+  face(c,x,y+r*0.12,r*0.85,mood);
+  if(sp.glasses){ c.beginPath(); c.arc(x-r*0.28,y+r*0.12,r*0.24,0,Math.PI*2); c.moveTo(x+r*0.52,y+r*0.12); c.arc(x+r*0.28,y+r*0.12,r*0.24,0,Math.PI*2); c.moveTo(x-r*0.04,y+r*0.1); c.lineTo(x+r*0.04,y+r*0.1); outline(c,r*0.06); }
+  if(sp.mustache){ c.beginPath(); c.ellipse(x-r*0.17,y+r*0.32,r*0.2,r*0.08,0.2,0,Math.PI*2); c.ellipse(x+r*0.17,y+r*0.32,r*0.2,r*0.08,-0.2,0,Math.PI*2); c.fillStyle="#9e9e9e"; c.fill(); }
+  if(sp.stubble){ c.fillStyle="rgba(59,42,26,.25)"; for(let i=0;i<14;i++){ const a=Math.PI*0.2+i*Math.PI*0.6/13; c.beginPath(); c.arc(x+Math.cos(a)*r*0.7,y+r*0.1+Math.sin(a)*r*0.62,r*0.03,0,Math.PI*2); c.fill(); } }
+  c.restore();
+}
+const IMG={};
+function makeURL(key,w,h,fn){ if(IMG[key]) return IMG[key]; const cv=document.createElement("canvas"); cv.width=w; cv.height=h; fn(cv.getContext("2d")); return IMG[key]=cv.toDataURL(); }
+const ART={herbs:{},pot:null,shop:null};
+function loadImg(src){ return new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; }); }
+async function preloadArt(){
+  const ids=[...Object.keys(HERBS),"bug","rock"];
+  await Promise.all([
+    ...ids.map(async id=>{ ART.herbs[id]=await loadImg("art/herbs/"+id+".png"); }),
+    loadImg("art/pot.png").then(i=>{ ART.pot=i; }),
+    loadImg("art/bg/shop.jpg").then(i=>{ ART.shop=i; })
+  ]);
+}
+function drawScene(c,W,H){
+  if(!ART.shop){ c.drawImage(shopBg(W,H),0,0,W,H); return; }
+  const iw=ART.shop.width, ih=ART.shop.height, s=Math.max(W/iw,H/ih), dw=iw*s, dh=ih*s;
+  c.drawImage(ART.shop,(W-dw)/2,(H-dh)/2,dw,dh);
+}
+const herbURL=(id)=>"art/herbs/"+id+".png";
+const avatarURL=(look)=>"art/people/"+look+".png";
+const teaURL=(id)=>"art/teas/"+id+".png";
+const shopBg=(()=>{ let cache={}; return (W,H)=>{ const k=W+"x"+H; if(cache.k===k) return cache.cv; const cv=document.createElement("canvas"); const d=Math.min(2,window.devicePixelRatio||1); cv.width=W*d; cv.height=H*d; const c=cv.getContext("2d"); c.scale(d,d);
+  let gr=c.createLinearGradient(0,0,0,H); gr.addColorStop(0,"#fff4d8"); gr.addColorStop(1,"#ffe0a3"); c.fillStyle=gr; c.fillRect(0,0,W,H);
+  c.globalAlpha=0.5; for(let i=0;i<4;i++){ const sy=H*0.28+i*H*0.12; c.fillStyle="#c79a62"; c.fillRect(0,sy,W,7); for(let x=12+(i%2)*20;x<W;x+=44){ rr(c,x,sy-28,24,28,6); c.fillStyle=["#e9c58f","#d8a35c","#b9d6a8","#f1b8a0"][(x/44|0)%4]; c.fill(); } } c.globalAlpha=1;
+  const aw=46; for(let x=0;x<W;x+=aw){ c.fillStyle=(x/aw)%2?"#fff":"#e2513b"; c.fillRect(x,0,aw,32); c.beginPath(); c.arc(x+aw/2,32,aw/2,0,Math.PI); c.fill(); }
+  c.fillStyle=INK; c.fillRect(0,0,W,4);
+  [0.12,0.88].forEach(px=>{ const lx=W*px; c.beginPath(); c.moveTo(lx,40); c.lineTo(lx,62); outline(c,3); c.beginPath(); c.ellipse(lx,84,18,22,0,0,Math.PI*2); c.fillStyle="#e2513b"; c.fill(); outline(c,3); c.fillStyle="#ffc23d"; c.fillRect(lx-9,60,18,6); c.fillRect(lx-9,103,18,6); });
+  const ty=H*0.84; c.fillStyle="#2f8a6b"; c.fillRect(0,ty,W,H-ty); c.strokeStyle="rgba(255,255,255,.25)"; c.lineWidth=2; for(let x=0;x<W;x+=30){ c.beginPath(); c.moveTo(x,ty); c.lineTo(x,H); c.stroke(); } for(let y=ty;y<H;y+=30){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+  c.fillStyle="#c79a62"; c.fillRect(0,ty-8,W,10); c.fillStyle=INK; c.fillRect(0,ty+2,W,3);
+  cache={k,cv}; return cv; }; })();
+function drawNameTag(c,text,x,y,big){
+  c.save();
+  c.font=big?"900 18px system-ui,sans-serif":"900 13px system-ui,sans-serif";
+  c.textAlign="center"; c.textBaseline="middle";
+  const w=Math.min(big?128:92,c.measureText(text).width+(big?18:14)), h=big?26:18;
+  rr(c,x-w/2,y-h/2,w,h,9);
+  c.fillStyle="#fff"; c.fill();
+  c.lineWidth=2.5; c.strokeStyle=INK; c.stroke();
+  c.fillStyle=INK; c.fillText(text,x,y+0.5);
+  c.restore();
+}
+function itemName(id){ return HERBS[id]?HERBS[id].name:(id==="bug"?"蟲蟲":id==="rock"?"石頭":""); }
+function copperFill(c,x,y,hw){
+  const g=c.createLinearGradient(x-hw,y,x+hw,y);
+  g.addColorStop(0,"#6e2a10"); g.addColorStop(0.18,"#c86a32"); g.addColorStop(0.36,"#ffe1b0");
+  g.addColorStop(0.5,"#e8984c"); g.addColorStop(0.74,"#b85a28"); g.addColorStop(1,"#5c220e");
+  return g;
+}
+function drawCatchPot(c,x,y,w,mouth,tilt){
+  c.save(); c.translate(x,y); c.rotate(tilt);
+  const open=1+mouth*0.06; c.scale(open,1-mouth*0.04);
+  const h=w*0.78;
+  [-1,1].forEach(k=>{
+    c.beginPath(); c.ellipse(k*w*0.54,-h*0.12,w*0.14,h*0.2,0,0,Math.PI*2);
+    c.fillStyle=k<0?"#a24e22":"#e39a55"; c.fill(); outline(c,4);
+    c.beginPath(); c.ellipse(k*w*0.54,-h*0.12,w*0.055,h*0.1,0,0,Math.PI*2); c.fillStyle="#6a3014"; c.fill();
+  });
+  c.beginPath();
+  c.moveTo(-w*0.48,-h*0.36);
+  c.bezierCurveTo(-w*0.72,-h*0.02,-w*0.55,h*0.38,0,h*0.38);
+  c.bezierCurveTo(w*0.55,h*0.38,w*0.72,-h*0.02,w*0.48,-h*0.36);
+  c.closePath();
+  c.fillStyle=copperFill(c,0,0,w*0.66); c.fill(); outline(c,5);
+  c.save(); c.clip();
+  c.strokeStyle="#ffc23d"; c.lineWidth=5;
+  c.beginPath(); c.moveTo(-w*0.5,-h*0.16); c.quadraticCurveTo(0,-h*0.02,w*0.5,-h*0.16); c.stroke();
+  c.beginPath(); c.moveTo(-w*0.38,h*0.16); c.quadraticCurveTo(0,h*0.26,w*0.38,h*0.16); c.stroke();
+  c.strokeStyle="rgba(255,255,255,.55)"; c.lineWidth=w*0.045;
+  c.beginPath(); c.moveTo(-w*0.3,-h*0.22); c.quadraticCurveTo(-w*0.24,h*0.02,-w*0.16,h*0.12); c.stroke();
+  c.restore();
+  c.beginPath(); c.ellipse(0,-h*0.38,w*0.5,h*0.13,0,0,Math.PI*2); c.fillStyle="#f0b56e"; c.fill(); outline(c,5);
+  c.beginPath(); c.ellipse(0,-h*0.36,w*0.38,h*0.075,0,0,Math.PI*2); c.fillStyle="#3a1c0e"; c.fill(); outline(c,3);
+  c.beginPath(); c.ellipse(-w*0.12,-h*0.42,w*0.16,h*0.03,0,Math.PI,Math.PI*2); c.fillStyle="rgba(255,255,255,.65)"; c.fill();
+  face(c,0,h*0.02,w*0.2,mouth>0?"open":"happy");
+  c.restore();
+}
+function drawFlames(c,x,y,w,heat,t){
+  const n=5, hh=10+heat*0.75;
+  for(let i=0;i<n;i++){ const fx=x-w/2+w*(i+0.5)/n, fl=hh*(0.75+0.25*Math.sin(t*14+i*1.7)); if(heat<3) { c.beginPath(); c.arc(fx,y-4,4,0,Math.PI*2); c.fillStyle="#64748b"; c.fill(); continue; }
+    const gr=c.createLinearGradient(fx,y,fx,y-fl); gr.addColorStop(0,"#ffffff"); gr.addColorStop(0.25,"#ffd23f"); gr.addColorStop(0.7,"#ff7a1a"); gr.addColorStop(1,"rgba(226,81,59,.2)");
+    c.beginPath(); c.moveTo(fx-w*0.08,y); c.quadraticCurveTo(fx-w*0.09,y-fl*0.5,fx,y-fl); c.quadraticCurveTo(fx+w*0.09,y-fl*0.5,fx+w*0.08,y); c.closePath(); c.fillStyle=gr; c.fill(); }
+}
+function drawBigPot(c,cx,base,w,frac,col,lid,t,mood){
+  const h=w*0.8, top=base-h, bodyY=base-h*0.45;
+  // 手柄
+  c.beginPath(); c.arc(cx-w*0.5,bodyY-h*0.02,w*0.17,Math.PI*0.5,Math.PI*1.5); c.lineWidth=w*0.09; c.strokeStyle=INK; c.lineCap="round"; c.stroke();
+  c.lineWidth=w*0.048; c.strokeStyle="#f0c27a"; c.stroke();
+  // 壺嘴
+  c.beginPath(); c.moveTo(cx+w*0.36,bodyY); c.quadraticCurveTo(cx+w*0.78,bodyY-h*0.05,cx+w*0.72,bodyY-h*0.46);
+  c.lineWidth=w*0.11; c.strokeStyle=INK; c.lineCap="round"; c.stroke(); c.lineWidth=w*0.06; c.strokeStyle="#e09448"; c.stroke();
+  c.beginPath(); c.ellipse(cx+w*0.72,bodyY-h*0.48,w*0.07,w*0.032,-0.5,0,Math.PI*2); c.fillStyle="#ffe1b0"; c.fill(); outline(c,3);
+  // 壺身 + 茶湯
+  c.save(); c.beginPath(); c.ellipse(cx,bodyY,w*0.5,h*0.45,0,0,Math.PI*2); c.clip();
+  c.fillStyle=copperFill(c,cx,bodyY,w*0.55); c.fillRect(cx-w,bodyY-h,w*2,h*2);
+  const ly=bodyY+h*0.45-frac*h*0.9;
+  c.beginPath(); c.moveTo(cx-w*0.6,ly); for(let x=-w*0.6;x<=w*0.6;x+=6) c.lineTo(cx+x,ly+Math.sin(x*0.06+t*5)*3); c.lineTo(cx+w*0.6,base+20); c.lineTo(cx-w*0.6,base+20); c.closePath(); c.fillStyle=col; c.fill();
+  c.fillStyle="rgba(255,255,255,.4)"; c.beginPath(); c.ellipse(cx-w*0.06,ly+6,w*0.14,4,0,0,Math.PI*2); c.fill();
+  c.strokeStyle="#ffc23d"; c.lineWidth=5;
+  c.beginPath(); c.moveTo(cx-w*0.48,bodyY-h*0.1); c.quadraticCurveTo(cx,bodyY,cx+w*0.48,bodyY-h*0.1); c.stroke();
+  c.beginPath(); c.moveTo(cx-w*0.4,bodyY+h*0.18); c.quadraticCurveTo(cx,bodyY+h*0.26,cx+w*0.4,bodyY+h*0.18); c.stroke();
+  c.strokeStyle="rgba(255,255,255,.7)"; c.lineWidth=w*0.035;
+  c.beginPath(); c.moveTo(cx-w*0.32,bodyY-h*0.22); c.quadraticCurveTo(cx-w*0.26,bodyY,cx-w*0.18,bodyY+h*0.16); c.stroke();
+  c.restore();
+  c.beginPath(); c.ellipse(cx,bodyY,w*0.5,h*0.45,0,0,Math.PI*2); outline(c,6);
+  // 頸與蓋
+  rr(c,cx-w*0.28,top+h*0.02,w*0.56,h*0.14,12); c.fillStyle=copperFill(c,cx,top,w*0.3); c.fill(); outline(c,5);
+  c.save(); c.translate(cx,top+lid);
+  c.beginPath(); c.ellipse(0,2,w*0.34,h*0.08,0,0,Math.PI*2); c.fillStyle="#f2c48a"; c.fill(); outline(c,5);
+  c.beginPath(); c.ellipse(0,0,w*0.22,h*0.045,0,Math.PI,Math.PI*2); c.fillStyle="#a24e22"; c.fill();
+  c.beginPath(); c.arc(0,-h*0.07,w*0.055,0,Math.PI*2); c.fillStyle="#e2513b"; c.fill(); outline(c,4);
+  c.beginPath(); c.arc(-w*0.02,-h*0.09,w*0.018,0,Math.PI*2); c.fillStyle="rgba(255,255,255,.8)"; c.fill();
+  c.restore();
+  face(c,cx,bodyY+h*0.08,w*0.2,mood);
+  return {bodyY,h,ly};
+}
+
+/* =========================================================
+   4. 存檔、HUD、共用
+   ========================================================= */
+const SAVE_KEY="hkTeaMaster_v2";
+let save={stars:{},cards:[]}; try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(s&&s.stars) save=s; }catch(e){}
+const persist=()=>{ try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){} updateHud(); };
+const $=(s,r=document)=>r.querySelector(s);
+const screenEl=$("#screen");
+function updateHud(){ $("#starNum").textContent=Object.values(save.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3; }
+let G={idx:0,freePlay:false,catchHearts:3,waterOK:true,fireEff:0,quizOK:0,fails:0};
+let raf=null, cleanup=null;
+function stopAll(){ if(raf) cancelAnimationFrame(raf); raf=null; if(cleanup){ cleanup(); cleanup=null; } Snd.stopPour(); Snd.stopFire(); }
+function go(fn){ stopAll(); Snd.whoosh(); fn(); }
+const LV=()=>LEVELS[G.idx];
+const starsHTML=(n)=>[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("");
+function coach(text){ return `<div class="coach"><img src="${avatarURL("teacher")}" alt=""><span>${text}</span></div>`; }
+function toast(msg){ const t=document.createElement("div"); t.className="toast pop"; t.textContent=msg; screenEl.appendChild(t); setTimeout(()=>t.remove(),1400); }
+function fitCanvas(cv){ const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(1,r.width*d); cv.height=Math.max(1,r.height*d); const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); return {c,W:r.width,H:r.height}; }
+
+/* =========================================================
+   5. 畫面：首頁 / 地圖
+   ========================================================= */
+function askRestart(){
+  const n=Object.values(save.stars).reduce((a,b)=>a+(b||0),0);
+  const o=document.createElement("div"); o.className="overlay";
+  o.innerHTML=`<div class="card pop"><h2>重新開始？</h2><p>而家有 ${n} 粒星。確定後星星、閃卡同藥材圖鑑會歸零，由第一關再玩。</p><button class="btn red block" id="yes">重新開始，星星歸零</button><button class="btn white block" id="no" style="margin-top:8px">取消</button></div>`;
+  screenEl.appendChild(o);
+  $("#no").onclick=()=>{ Snd.tap(); o.remove(); };
+  $("#yes").onclick=()=>{
+    Snd.tap();
+    save={stars:{},cards:[],herbs:[]};
+    G.idx=0; G.fails=0; G.freePlay=false; G.quizOK=0; G.teaWrong=0;
+    persist(); o.remove(); go(showTitle);
+  };
+}
+function showTitle(){
+  Snd.music("shop");
+  screenEl.innerHTML=`<div class="scroll"><div class="title">
+    <img class="hero" src="art/title.jpg" alt="涼茶小師傅">
+    <div class="sub">香港涼茶街坊大冒險</div>
+    <button class="btn red bounce" id="play" style="font-size:24px;padding:16px 38px;margin-top:8px">開始遊戲！</button>
+    <button class="btn white small" id="album">文化圖鑑 (${save.cards.length}/7)</button>
+    <button class="btn white small" id="restart">重新開始</button>
+    <div class="tip">開啟聲音，一邊聽古箏音樂一邊煲茶！</div>
+  </div></div>`;
+  $("#play").onclick=()=>{ Snd.init(); Snd.tap(); go(showMap); };
+  $("#album").onclick=()=>{ Snd.init(); Snd.tap(); go(()=>showAlbum("cards")); };
+  $("#restart").onclick=()=>{ Snd.init(); Snd.tap(); askRestart(); };
+}
+function unlocked(i){ return G.freePlay||i===0||!!save.stars[LEVELS[i-1].id]; }
+function showMap(){
+  Snd.music("shop");
+  screenEl.innerHTML=`<div class="scroll">
+    <div class="map-head"><h2>邊位街坊要幫手？</h2><label class="toggle"><input type="checkbox" id="free" ${G.freePlay?"checked":""}>老師模式</label></div>
+    <div class="lv-grid">${LEVELS.map((l,i)=>{ const st=save.stars[l.id]||0, ok=unlocked(i); return `
+      <button class="lv ${st?"done":""} ${ok?"":"lock"}" data-i="${i}">
+        <span class="no">${i+1}</span><img src="${avatarURL(l.npc.look)}" alt="${l.npc.name}">
+        <b>${l.npc.name}</b><small>${l.npc.role}</small>${l.pick?`<span class="rec">課堂精選</span>`:""}<div class="stars">${starsHTML(st)}</div>
+      </button>`; }).join("")}</div>
+    ${coach("課堂時間緊，可以先玩有「課堂精選」的三關。學生自己玩，請關住老師模式。")}
+    <div class="row" style="margin-top:12px"><button class="btn white small" id="reset">重新開始</button></div>
+  </div>`;
+  $("#free").onchange=(e)=>{ Snd.tap(); G.freePlay=e.target.checked; showMap(); };
+  $("#reset").onclick=()=>{ Snd.tap(); askRestart(); };
+  screenEl.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(!unlocked(i)){ Snd.wrong(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); toast("先完成上一關！"); return; } Snd.tap(); G.idx=i; G.fails=0; go(showStory); });
+}
+
+/* =========================================================
+   6. 第一步：聽故事揀涼茶
+   ========================================================= */
+function showStory(){
+  const l=LV(); Snd.music("shop"); G.teaWrong=0;
+  screenEl.innerHTML=`<div class="scroll">
+    <div class="npc-box"><img src="${avatarURL(l.npc.look)}" alt=""><span class="npc-name">第${G.idx+1}關・${l.npc.name}（${l.npc.role}）</span></div>
+    <div class="bubble pop">${l.problem}</div>
+    <div class="ask">你會煲邊款涼茶俾${l.npc.name}？</div>
+    <div class="tea-row">${l.choices.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
+    <div id="cbox">${coach("留心聽街坊講咩煩惱，再揀最啱的涼茶！")}</div>
+  </div>`;
+  screenEl.querySelectorAll(".tea").forEach(b=>b.onclick=()=>{
+    if(b.dataset.id===l.id){ Snd.correct(); b.classList.add("pop"); setTimeout(()=>go(showCatch),450); }
+    else { G.teaWrong++; Snd.wrong(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); $("#cbox").innerHTML=coach("唔係呢款喔！提示："+l.hint); }
+  });
+}
+
+/* =========================================================
+   7. 第二步：接藥材（動作遊戲）
+   ========================================================= */
+function showCatch(){
+  const l=LV(); Snd.music("action");
+  const tutorial=l.id==="sugarcane-root";
+  const many=l.recipe.length>=5;
+  const CATCH_BY=[40,45,34,32,30,30,28];
+  const CATCH_SEC=CATCH_BY[G.idx]+Math.min(24,G.fails*8);
+  const need=many?1:2;
+  screenEl.innerHTML=`<div class="game"><canvas id="cv"></canvas>
+    <button class="pause-btn" id="pause" type="button" hidden>暫停</button>
+    <div class="overlay" id="ov"><div class="card pop">
+      <h2>${tutorial?"練習：執藥材":"執藥材！"}</h2>
+      <div class="how">👆 左右拖動藥煲，只接藥方上的藥材</div>
+      <div class="ico-row">${l.recipe.map(id=>`<span><img src="${herbURL(id)}" alt="">${HERBS[id].name} ×${need}</span>`).join("")}</div>
+      <p style="margin-top:0">${tutorial?"練習關跌得慢啲，錯藥亦少啲。":many?"五樣藥，每樣接 1 次就得。跌得慢啲，睇清個名先接。":""}限時 ${CATCH_SEC} 秒。避開其他藥材、蟲蟲同石頭！有 3 個心心。</p>
+      <button class="btn red block bounce" id="start">開始！</button>
+    </div></div></div>`;
+  const cv=$("#cv"); let {c,W,H}=fitCanvas(cv);
+  const onResize=()=>{ ({c,W,H}=fitCanvas(cv)); }; window.addEventListener("resize",onResize);
+  const used=new Set(LEVELS.flatMap(x=>x.recipe));
+  const wrong=tutorial?["honeysuckle","chrysanthemum"]:[...used].filter(id=>!l.recipe.includes(id)&&HERBS[id]&&id!=="water"&&id!=="pot");
+  const ease=Math.pow(0.85,G.fails)*(tutorial?0.68:many?0.72:1);
+  const S={phase:"intro",px:W/2,tx:W/2,items:[],parts:[],texts:[],hearts:3,got:{},combo:0,spawn:0.8,time:CATCH_SEC,count:3.99,lastCount:4,shake:0,mouth:0,t:0,tilt:0,lastMiss:""};
+  l.recipe.forEach(id=>S.got[id]=0);
+  const setX=(e)=>{ const r=cv.getBoundingClientRect(); S.tx=Math.max(30,Math.min(W-30,e.clientX-r.left)); };
+  cv.addEventListener("pointerdown",e=>{ setX(e); try{cv.setPointerCapture(e.pointerId);}catch{} });
+  cv.addEventListener("pointermove",e=>{ if(e.buttons||e.pointerType!=="mouse"||true) setX(e); });
+  const key=(e)=>{ if(S.phase==="pause") return; if(e.key==="ArrowLeft") S.tx=Math.max(30,S.tx-60); if(e.key==="ArrowRight") S.tx=Math.min(W-30,S.tx+60); }; window.addEventListener("keydown",key);
+  cleanup=()=>{ window.removeEventListener("resize",onResize); window.removeEventListener("keydown",key); };
+  $("#start").onclick=()=>{ Snd.tap(); $("#ov").remove(); $("#pause").hidden=false; S.phase="count"; };
+  $("#pause").onclick=()=>{
+    if(S.phase!=="play"&&S.phase!=="count") return;
+    const back=S.phase; S.phase="pause";
+    const o=document.createElement("div"); o.className="overlay"; o.id="pauseOv";
+    o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>準備好再繼續。</p><button class="btn block" id="resume">繼續</button></div>`;
+    screenEl.querySelector(".game").appendChild(o);
+    $("#resume").onclick=()=>{ Snd.tap(); S.phase=back; o.remove(); last=performance.now(); };
+  };
+  const done=()=>l.recipe.every(id=>S.got[id]>=need);
+  const burst=(x,y,col,n=12)=>{ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=80+Math.random()*180; S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.7,col,sz:4+Math.random()*5}); } };
+  const say=(text,x,y,col)=>S.texts.push({text,x,y,life:1,col});
+  function spawn(){
+    const r=Math.min(36,W*0.08), x=r+Math.random()*(W-2*r), roll=Math.random();
+    const needed=l.recipe.filter(id=>S.got[id]<need);
+    let id,kind;
+    const goodCut=tutorial?0.74:0.5, hazCut=tutorial?0.84:0.62;
+    if(roll<goodCut&&needed.length){ id=needed[Math.random()*needed.length|0]; kind="good"; }
+    else if(roll<hazCut){ id=Math.random()<0.5?"bug":"rock"; kind="hazard"; }
+    else { id=wrong[Math.random()*wrong.length|0]; kind="bad"; }
+    const sp=H*(0.24+G.idx*0.025)*ease*(0.85+Math.random()*0.3);
+    S.items.push({id,kind,x,y:-r,r,vy:sp,rot:0,vr:(Math.random()-0.5)*3});
+  }
+  function finish(win){
+    S.phase=win?"win":"fail";
+    if(win){ Snd.fanfare(); G.catchHearts=S.hearts; burst(S.px,H*0.8,"#ffc23d",40);
+      setTimeout(()=>{ const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="card pop"><h2>執齊藥材！</h2><p>好眼力！心心剩低 ${"❤".repeat(S.hearts)}<br>下一步：睇火候煲茶！</p><button class="btn block" id="nx">去煲茶 →</button></div>`; screenEl.querySelector(".game").appendChild(o); $("#nx").onclick=()=>{ Snd.tap(); go(showBrew); }; },700);
+    } else { Snd.fail(); G.fails++;
+      const miss=l.recipe.filter(id=>S.got[id]<need).map(id=>HERBS[id].name).join("、");
+      const why=S.hearts<=0?`接錯「${S.lastMiss||"唔啱的嘢"}」，心心用完。`:`時間到，未接到：${miss}。`;
+      setTimeout(()=>{ const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="card pop"><h2>哎呀！</h2><p>${why}<br>再試一次，今次多 8 秒，跌得慢少少。</p><button class="btn red block" id="rt">再嚟一次！</button></div>`; screenEl.querySelector(".game").appendChild(o); $("#rt").onclick=()=>{ Snd.tap(); go(showCatch); }; },500);
+    }
+  }
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.033,(now-last)/1000); last=now; S.t+=dt;
+    // update
+    const ppx=S.px; S.px+=(S.tx-S.px)*Math.min(1,dt*14); S.tilt=Math.max(-0.25,Math.min(0.25,(S.px-ppx)*0.02));
+    if(S.phase==="count"){ S.count-=dt; const n=Math.ceil(S.count); if(n!==S.lastCount){ S.lastCount=n; if(n>0) Snd.beep(); else Snd.go(); } if(S.count<=0) S.phase="play"; }
+    if(S.phase==="play"){
+      S.time-=dt; S.spawn-=dt;
+      if(S.spawn<=0){ spawn(); S.spawn=Math.max(0.5,(0.95-G.idx*0.05))/ease; }
+      const potW=Math.min(140,W*0.32), potTop=H*0.84-potW*0.4;
+      for(let i=S.items.length-1;i>=0;i--){ const it=S.items[i]; it.y+=it.vy*dt; it.rot+=it.vr*dt;
+        if(it.y>potTop-it.r*0.4&&it.y<potTop+it.r&&Math.abs(it.x-S.px)<potW*0.55){
+          S.items.splice(i,1); S.mouth=0.25;
+          if(it.kind==="good"){ if(S.got[it.id]<need){ S.got[it.id]++; S.combo++; Snd.pop(S.combo); burst(it.x,potTop,"#ffc23d"); say(S.combo>2?`${HERBS[it.id].name} 連擊×${S.combo}!`:HERBS[it.id].name+"！",it.x,potTop-30,"#1f8a66"); }
+            else say("夠喇！",it.x,potTop-30,"#7a6650"); }
+          else { S.hearts--; S.combo=0; S.shake=0.35; if(navigator.vibrate) navigator.vibrate(60);
+            if(it.kind==="hazard"){ Snd.hurt(); S.lastMiss=it.id==="bug"?"蟲蟲":"石頭"; say(it.id==="bug"?"小心蟲蟲！":"係石頭呀！",it.x,potTop-30,"#e2513b"); }
+            else { Snd.bad(); S.lastMiss=HERBS[it.id].name; say("唔啱："+HERBS[it.id].name,it.x,potTop-30,INK); }
+            burst(it.x,potTop,"#e2513b",8); }
+          continue; }
+        if(it.y>H+it.r) S.items.splice(i,1);
+      }
+      if(done()) finish(true); else if(S.hearts<=0||S.time<=0) finish(false);
+    }
+    S.parts.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=500*dt; p.life-=dt; }); S.parts=S.parts.filter(p=>p.life>0);
+    S.texts.forEach(t=>{ t.y-=50*dt; t.life-=dt; }); S.texts=S.texts.filter(t=>t.life>0);
+    S.mouth=Math.max(0,S.mouth-dt); S.shake=Math.max(0,S.shake-dt);
+    // draw
+    c.save(); if(S.shake>0) c.translate((Math.random()-0.5)*12*S.shake/0.35,(Math.random()-0.5)*8*S.shake/0.35);
+    drawScene(c,W,H);
+    S.items.forEach(it=>{
+      c.save(); c.translate(it.x,it.y); c.rotate(Math.sin(it.rot)*0.25); drawHerb(c,it.id,0,0,it.r); c.restore();
+      const nm=itemName(it.id); if(nm) drawNameTag(c,nm,it.x,it.y+it.r+(many?20:14),many);
+    });
+    const potW=Math.min(140,W*0.32);
+    drawCatchPot(c,S.px,H*0.84-potW*0.12,potW,S.mouth,S.tilt);
+    S.parts.forEach(p=>{ c.globalAlpha=Math.max(0,p.life/0.7); c.beginPath(); c.arc(p.x,p.y,p.sz,0,Math.PI*2); c.fillStyle=p.col; c.fill(); }); c.globalAlpha=1;
+    S.texts.forEach(t=>{ c.globalAlpha=Math.min(1,t.life*2); c.font="900 20px system-ui,sans-serif"; c.textAlign="center"; c.lineWidth=5; c.strokeStyle="#fff"; c.strokeText(t.text,t.x,t.y); c.fillStyle=t.col; c.fillText(t.text,t.x,t.y); }); c.globalAlpha=1;
+    c.restore();
+    // HUD
+    const hy=46, n=l.recipe.length, slot=Math.min(78,(W-126)/n);
+    rr(c,8,hy-6,W-16,82,18); c.fillStyle="rgba(255,253,246,.94)"; c.fill(); outline(c,4);
+    l.recipe.forEach((id,i)=>{
+      const x=14+slot*i+slot/2, name=HERBS[id].name;
+      drawHerb(c,id,x,hy+16,Math.min(15,slot*0.26));
+      let size=12; c.textAlign="center"; c.textBaseline="middle"; c.fillStyle=INK;
+      do{ c.font=`900 ${size}px system-ui`; size--; }while(c.measureText(name).width>slot-6 && size>=8);
+      c.fillText(name,x,hy+40);
+      c.fillStyle=S.got[id]>=need?"#1f8a66":"#7a6650"; c.font="900 12px system-ui";
+      c.fillText(S.got[id]>=need?"✔":`${S.got[id]}/${need}`,x,hy+58);
+    });
+    for(let i=0;i<3;i++){ const x=W-108+i*26, y=hy+12; c.font="20px system-ui"; c.textAlign="center"; c.globalAlpha=i<S.hearts?1:0.22; c.fillStyle="#e2513b"; c.fillText("❤",x,y+8); } c.globalAlpha=1;
+    const left=Math.ceil(Math.max(0,S.time)), tf=Math.max(0,S.time/CATCH_SEC);
+    c.font="900 12px system-ui"; c.textAlign="center"; c.textBaseline="middle"; c.fillStyle=INK; c.fillText("限時 "+left+" 秒",W-66,hy+36);
+    rr(c,W-112,hy+48,92,12,6); c.fillStyle="#eadcc0"; c.fill(); rr(c,W-112,hy+48,92*tf,12,6); c.fillStyle=tf<0.25?"#e2513b":"#1f8a66"; c.fill(); rr(c,W-112,hy+48,92,12,6); outline(c,2.5);
+    if(S.phase==="count"){ const n2=Math.ceil(S.count); const txt=n2>0?n2:"開始！"; const sc=1+(S.count%1)*0.5; c.save(); c.translate(W/2,H*0.45); c.scale(sc,sc); c.font="900 64px system-ui"; c.textAlign="center"; c.lineWidth=10; c.strokeStyle=INK; c.strokeText(txt,0,0); c.fillStyle="#ffc23d"; c.fillText(txt,0,0); c.restore(); }
+    raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+  window.__test={ winCatch(){ l.recipe.forEach(id=>S.got[id]=need); } };
+}
+
+/* =========================================================
+   8. 煲茶：限時火候 + 泡泡
+   ========================================================= */
+const BREW_META={
+  "sugarcane-root":{title:"家庭細火關",tip:"練習關：火慢慢跌。撥葵扇，留喺左邊綠色細火。今關未有苦煙同滾瀉。",how:"今關只教一樣：撥葵扇，將黑棒留喺綠色。火太細，茶香升得慢。",zone:[18,48],drift:-5,heat0:16,smoke:false,boil:false,spawn:2.4,hotWhy:"火太猛，甜味會煲走。細火就夠。",coldWhy:"火太細。撥葵扇，推入綠色細火區。"},
+  "five-flower":{title:"花香怕火關",tip:"花茶怕大火，火會自己越燒越猛。要吹氣，將火力壓返落綠色。",how:"火會自己上升。見到苦煙就點走。",big:"今關要吹氣，唔好猛撥扇",zone:[22,50],drift:6,heat0:46,smoke:true,boil:false,spawn:1.9,hotWhy:"火太猛，花香走咗。要吹氣散熱。",coldWhy:"火太細，茶未出味。輕力撥一下葵扇。"},
+  "cold-tea":{title:"工廠穩火關",tip:"薄荷、金銀花要穩火。太猛會焦，太細又冇清涼味。",how:"留喺中間綠色。苦煙要吹，滾瀉要攪。",zone:[34,62],drift:-3,heat0:28,smoke:true,boil:true,spawn:1.85,hotWhy:"火太猛，薄荷香氣走晒。",coldWhy:"火太細，清涼味出唔到。"},
+  "jigucao-tea":{title:"祛濕慢熬關",tip:"雞骨草要慢火。太猛會苦，見到苦煙同滾瀉要快手處理。",how:"綠區偏左，係細火。太猛會苦。",zone:[16,44],drift:-8,heat0:20,smoke:true,boil:true,spawn:1.8,hotWhy:"火太猛，雞骨草會苦。",coldWhy:"火太細，祛濕味未出。"},
+  "twenty-four":{title:"碼頭猛火關",tip:"炭火跌得好快，要密密撥葵扇，但綠區仍然係細火，唔好撥過頭。",how:"藥材多，要細火。火跌得快，密密撥，唔好入紅色。",big:"今關要密密撥扇，但唔好入紅色",zone:[16,44],drift:-13,heat0:24,smoke:false,boil:true,spawn:1.35,hotWhy:"撥過頭，變咗猛火。廿四味要慢熬。",coldWhy:"炭火跌得太快。密密撥葵扇。"},
+  "three-winter":{title:"科學穩火關",tip:"有金銀花，要用中火。太細冇味，太猛會焦，數據先準。",how:"中間綠色先算穩火。苦煙同滾瀉都要處理。",zone:[38,66],drift:-4,heat0:30,smoke:true,boil:true,spawn:1.9,hotWhy:"火太猛，花材會焦。",coldWhy:"火太細，味道未穩定。"},
+  "old-hk":{title:"慳水淡茶關",tip:"淡茶唔好大火，亦唔好滾瀉。火跌就輕撥葵扇。",how:"淡茶用細火。差啲滾瀉就要攪拌。",zone:[18,46],drift:-6,heat0:18,smoke:false,boil:true,spawn:2,hotWhy:"淡茶火太猛，唔使咁濃。",coldWhy:"火太細。輕撥葵扇就得。"}
+};
+function showBrew(){
+  const l=LV(); Snd.music("brew");
+  const meta=BREW_META[l.id];
+  const tutorial=!meta.smoke&&!meta.boil;
+  const BREW_BY=[20,18,18,17,16,16,16];
+  const SEC=BREW_BY[G.idx]+Math.min(6,G.fails*2);
+  const ZONE=meta.zone;
+  const herbs=l.recipe.filter(id=>HERBS[id]);
+  screenEl.innerHTML=`<div class="brew">
+    <div class="brew-tip">🔥 ${meta.title}：${meta.tip}</div>
+    <div class="brew-board">
+      <div class="brew-top">
+        <button class="pause-btn" id="pause" type="button" hidden>暫停</button>
+        <span class="pill" id="btime">${SEC.toFixed(1)}s</span>
+        <span class="pill combo" id="bcombo">🔥 Combo x0</span>
+        <span class="aroma" id="bprog">茶香進度：0%</span>
+      </div>
+      <div class="brew-bar"><i id="bbar"></i></div>
+      <div class="brew-stage" id="stage"><canvas id="pcv"></canvas><div id="bubbles"></div></div>
+      <div class="heat-labels"><span>❄ 太細火</span><span>✨ 留喺綠區儲 Combo</span><span>過熱焦味 🔥</span></div>
+      <div class="heat-track"><i class="z cold" style="width:${ZONE[0]}%"></i><i class="z gold" style="width:${ZONE[1]-ZONE[0]}%">${ZONE[1]-ZONE[0]>=28?"黃金火候":"綠區"}</i><i class="z hot" style="width:${100-ZONE[1]}%"></i><b id="hknob"></b></div>
+      <div class="brew-acts${tutorial?" one":""}">
+        <button id="fan" type="button"><span>🪭</span>撥葵扇加火</button>
+        ${tutorial?"":`<button id="blow" type="button"><span>💨</span>吹氣散熱</button><button id="stir" type="button"><span>🥄</span>攪拌防瀉</button>`}
+      </div>
+    </div>
+    <div class="overlay" id="ov"><div class="card pop">
+      <h2 class="${meta.big?"warn":""}">${meta.big||"睇火候煲茶"}</h2>
+      <div class="how">${meta.how}</div>
+      <p>${tutorial?"見到黃色藥材就點落壺。限時 "+SEC+" 秒。":"黃色係藥材，藍色係滾瀉，深色係苦煙。點走，或者撳對應個掣。限時 "+SEC+" 秒。"}</p>
+      <button class="btn red block bounce" id="ok">開火！</button>
+    </div></div>
+  </div>`;
+  const cv=$("#pcv");
+  const bubbles=$("#bubbles");
+  const S={phase:"intro",heat:meta.heat0,prog:0,combo:0,comboT:0,time:SEC,t:0,playT:0,inZone:0,total:0,evs:[],spawn:1.2,nextId:1,herbHits:0,shake:0,bubT:1,hotT:0,coldT:0,missBoil:0,missSmoke:0};
+  let view={c:null,W:1,H:1};
+  const measure=()=>{ view=fitCanvas(cv); };
+  measure();
+  const onResize=()=>measure();
+  window.addEventListener("resize",onResize);
+  cleanup=()=>{ window.removeEventListener("resize",onResize); Snd.stopFire(); };
+  const spots=[[8,12],[58,8],[6,42],[60,40],[28,2]];
+  function teaCol(){ const f=Math.min(1,S.prog/100); const a=[232,196,140], b=[1,3,5].map(i=>parseInt(TEAS[l.id].color.substr(i,2),16)); return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(",")})`; }
+  function hud(){
+    $("#btime").textContent=S.phase==="play"&&S.playT<3?"睇火 "+Math.ceil(3-S.playT)+"s":Math.max(0,S.time).toFixed(1)+"s";
+    $("#bcombo").textContent="🔥 Combo x"+S.combo;
+    $("#bprog").textContent="茶香進度："+Math.min(100,Math.round(S.prog))+"%";
+    $("#bbar").style.width=Math.min(100,S.prog)+"%";
+    $("#hknob").style.left=S.heat+"%";
+  }
+  function removeEv(ev){ S.evs=S.evs.filter(x=>x!==ev); if(ev.el) ev.el.remove(); }
+  function resolve(ev,how){
+    if(!S.evs.includes(ev)||S.phase!=="play") return;
+    removeEv(ev);
+    if(ev.type==="herb"){ S.prog=Math.min(100,S.prog+12); S.combo=Math.min(12,S.combo+1); S.herbHits++; Snd.pop(Math.min(8,S.combo)); }
+    else if(ev.type==="boil"){ Snd.ding(); S.prog=Math.min(100,S.prog+5); }
+    else { Snd.ding(); if(how==="tap") S.heat=Math.max(0,S.heat-8); }
+  }
+  function miss(ev){
+    removeEv(ev);
+    if(ev.type==="herb") return;
+    if(ev.type==="boil") S.missBoil++; else S.missSmoke++;
+    S.combo=0; S.prog=Math.max(0,S.prog-(ev.type==="boil"?16:10));
+    S.shake=0.35; if(ev.type==="boil") Snd.splash(); else Snd.rattle();
+  }
+  function spawn(){
+    if(S.evs.length>=3) return;
+    const hot=S.heat>ZONE[1];
+    let type="herb";
+    const roll=Math.random();
+    if(meta.smoke&&hot&&roll<0.62) type="smoke";
+    else if(meta.boil&&hot&&roll<0.7) type="boil";
+    else if(meta.boil&&roll<0.16) type="boil";
+    else if(meta.smoke&&roll<0.08) type="smoke";
+    const spot=spots[(S.nextId+S.evs.length)%spots.length];
+    const el=document.createElement("button");
+    el.type="button"; el.className="ev "+type;
+    el.style.left=spot[0]+"%"; el.style.top=spot[1]+"%";
+    const ev={id:S.nextId++,type,el,life:type==="boil"?3.2:3.6};
+    if(type==="herb"){
+      const id=herbs[Math.random()*herbs.length|0]||"rocksugar";
+      ev.herb=id;
+      el.innerHTML=`<img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b>`;
+    } else if(type==="boil") el.textContent="差啲滾瀉！快點我或攪拌 (3)";
+    else el.textContent="苦煙！點我吹散";
+    el.onclick=(e)=>{ e.stopPropagation(); resolve(ev,"tap"); };
+    bubbles.appendChild(el);
+    S.evs.push(ev);
+    if(type!=="herb") Snd.bubble();
+  }
+  function fan(){ if(S.phase!=="play") return; Snd.tap(); S.heat=Math.min(100,S.heat+13); S.shake=0.12; }
+  function blow(){ if(S.phase!=="play") return; Snd.tap(); S.heat=Math.max(0,S.heat-15); S.evs.filter(e=>e.type==="smoke").forEach(e=>resolve(e,"btn")); }
+  function stir(){ if(S.phase!=="play") return; Snd.tap(); S.shake=0.2; const list=S.evs.filter(e=>e.type==="boil"); if(list.length) list.forEach(e=>resolve(e,"btn")); }
+  $("#fan").onclick=fan; if($("#blow")) $("#blow").onclick=blow; if($("#stir")) $("#stir").onclick=stir;
+  const kd=(e)=>{ if(e.repeat||S.phase!=="play") return; if(e.key==="ArrowRight"||e.key==="f") fan(); if(e.key==="ArrowLeft"||e.key==="b") blow(); if(e.key==="ArrowDown"||e.key===" "){ e.preventDefault(); stir(); } };
+  window.addEventListener("keydown",kd);
+  const prev=cleanup; cleanup=()=>{ window.removeEventListener("keydown",kd); prev(); };
+  $("#ok").onclick=()=>{ Snd.tap(); $("#ov").remove(); $("#pause").hidden=false; S.phase="play"; Snd.setFire(S.heat); };
+  $("#pause").onclick=()=>{
+    if(S.phase!=="play") return;
+    S.phase="pause"; Snd.stopFire();
+    const o=document.createElement("div"); o.className="overlay";
+    o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>火力同時間都停咗。</p><button class="btn block" id="resume">繼續</button></div>`;
+    screenEl.querySelector(".brew").appendChild(o);
+    $("#resume").onclick=()=>{ Snd.tap(); o.remove(); S.phase="play"; Snd.setFire(S.heat); last=performance.now(); };
+  };
+  function finish(win){
+    if(S.phase==="done") return;
+    S.phase="done"; Snd.stopFire();
+    if(win){
+      G.fireEff=S.total?S.inZone/S.total:0; G.waterOK=S.herbHits>=1; Snd.fanfare();
+      const o=document.createElement("div"); o.className="overlay";
+      o.innerHTML=`<div class="card pop"><img src="${teaURL(l.id)}" style="width:120px" alt=""><h2>${TEAS[l.id].name}煲好喇！</h2><p>黃金火候：${Math.round(G.fireEff*100)}%<br>Combo 最高都幫到茶香！<br>快啲拎俾${l.npc.name}試飲！</p><button class="btn block" id="nx">送茶 →</button></div>`;
+      screenEl.querySelector(".brew").appendChild(o);
+      $("#nx").onclick=()=>{ Snd.tap(); G.quizOK=0; G.qi=0; go(showQuiz); };
+    } else {
+      Snd.fail(); G.fails++;
+      let why="未留喺綠色火候夠耐。";
+      if(S.missBoil) why="有滾瀉未攪拌，茶香跌咗。";
+      else if(S.missSmoke) why="苦煙未吹散，茶香跌咗。";
+      else if(S.hotT>=S.coldT&&S.hotT>1.2) why=meta.hotWhy;
+      else if(S.coldT>1.2) why=meta.coldWhy;
+      const o=document.createElement("div"); o.className="overlay";
+      o.innerHTML=`<div class="card pop"><h2>時間到喇！</h2><p>茶香得 ${Math.round(S.prog)}%。${why}</p><button class="btn red block" id="rt">再嚟一次！</button></div>`;
+      screenEl.querySelector(".brew").appendChild(o);
+      $("#rt").onclick=()=>{ Snd.tap(); go(showBrew); };
+    }
+  }
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.033,(now-last)/1000); last=now; S.t+=dt; S.shake=Math.max(0,S.shake-dt);
+    if(S.phase==="play"){
+      S.playT+=dt;
+      const scoring=S.playT>3;
+      if(scoring){ S.time-=dt; S.total+=dt; }
+      const wob=tutorial?Math.sin(S.t)*2:Math.sin(S.t*1.7)*5+Math.sin(S.t*0.6)*3;
+      S.heat=Math.max(0,Math.min(100,S.heat+(meta.drift+wob)*dt));
+      Snd.setFire(S.heat);
+      const inZ=S.heat>=ZONE[0]&&S.heat<=ZONE[1];
+      if(scoring){ if(S.heat>ZONE[1]) S.hotT+=dt; else if(S.heat<ZONE[0]) S.coldT+=dt; }
+      if(inZ){ if(scoring) S.inZone+=dt; S.comboT+=dt; if(S.comboT>=0.55){ S.comboT=0; S.combo=Math.min(12,S.combo+1); } if(scoring) S.prog+=dt*(11+S.combo*1.5); }
+      else if(scoring) { S.combo=0; S.comboT=0; if(S.heat>ZONE[1]) S.prog=Math.max(0,S.prog-dt*7); else S.prog+=dt*2; }
+      if(scoring){
+        S.spawn-=dt;
+        if(S.spawn<=0){ spawn(); S.spawn=meta.spawn*(0.9+Math.random()*0.35); }
+        S.evs.forEach(ev=>{ ev.life-=dt; if(ev.type==="boil") ev.el.textContent=`差啲滾瀉！快點我或攪拌 (${Math.max(1,Math.ceil(ev.life))})`; });
+        S.evs.filter(ev=>ev.life<=0).forEach(miss);
+        S.bubT-=dt; if(inZ&&S.bubT<=0){ Snd.bubble(); S.bubT=0.7; }
+        if(S.prog>=100) finish(true);
+        else if(S.time<=0) finish(false);
+      }
+    }
+    const {c,W,H}=view;
+    c.clearRect(0,0,W,H);
+    c.fillStyle="#fff4d8"; c.fillRect(0,0,W,H);
+    c.fillStyle="#f3d7a4"; c.fillRect(0,H*0.72,W,H);
+    const potW=Math.min(168,W*0.46), base=H*0.8;
+    if(S.shake>0){ c.save(); c.translate((Math.random()-0.5)*8,0); }
+    drawFlames(c,W/2,base+2,potW*0.72,S.phase==="intro"?8:S.heat,S.t);
+    const mood=S.heat>ZONE[1]?"open":S.heat<ZONE[0]?"sad":"happy";
+    drawBigPot(c,W/2,base,potW,0.42+Math.min(1,S.prog/100)*0.4,teaCol(),S.heat>ZONE[1]?Math.sin(S.t*28)*2:0,S.t,mood);
+    if(S.shake>0) c.restore();
+    hud();
+    raf=requestAnimationFrame(frame);
+  }
+  hud();
+  raf=requestAnimationFrame(frame);
+  window.__test={ winFire(){ S.prog=100; } };
+}
+
+/* =========================================================
+   9. 第四步：試飲問答 / 結果
+   ========================================================= */
+function showQuiz(){
+  const l=LV(); Snd.music("quiz"); const q=l.quiz[G.qi];
+  screenEl.innerHTML=`<div class="scroll">
+    ${G.qi===0?`<div class="npc-box"><img src="${avatarURL(l.npc.look)}" style="width:96px;height:96px" alt=""></div><div class="bubble pop">「${l.thanks}」</div>`:""}
+    <div class="card q-card pop">
+      <div class="q-head"><span>小師傅快問快答</span><span>${G.qi+1} / ${l.quiz.length}</span></div>
+      <h2>${q.q}</h2>
+      ${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><i>${"ABC"[i]}</i>${o}</button>`).join("")}
+      <div id="fb"></div>
+    </div></div>`;
+  screenEl.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(screenEl.querySelector(".opt.ok")) return;
+    const i=+b.dataset.i; screenEl.querySelectorAll(".opt")[q.a].classList.add("ok");
+    if(i===q.a){ G.quizOK++; Snd.correct(); } else { b.classList.add("no","shake"); Snd.wrong(); }
+    $("#fb").innerHTML=`<div class="explain pop">${i===q.a?"答啱！":"差少少！"}${q.e}</div><button class="btn block" id="nq">${G.qi+1<l.quiz.length?"下一題 →":"睇成績 →"}</button>`;
+    $("#nq").onclick=()=>{ Snd.tap(); G.qi++; go(G.qi<l.quiz.length?showQuiz:showResult); };
+  });
+}
+function showResult(){
+  const l=LV(); Snd.music("shop");
+  const five=l.id==="five-flower";
+  const catchPerfect=five?G.catchHearts>=2:G.catchHearts>=3, catchOk=G.catchHearts>=2;
+  const firePerfect=G.fireEff>=0.7, fireOk=G.fireEff>=0.45;
+  const quizPerfect=G.quizOK>=l.quiz.length, quizOk=G.quizOK>=1;
+  const allPerfect=catchPerfect&&firePerfect&&quizPerfect;
+  const allOk=catchOk&&fireOk&&quizOk;
+  let stars=allPerfect?3:allOk?2:1;
+  if(G.teaWrong&&stars===3) stars=2;
+  const mark=(perfect,ok)=>perfect?"做到":ok?"達標":"未做到";
+  const tone=(perfect,ok)=>perfect?"ok":ok?"mid":"no";
+  const isNew=!save.cards.includes(l.id);
+  save.herbs=save.herbs||[];
+  l.recipe.forEach(id=>{ if(HERBS[id]&&id!=="water"&&id!=="pot"&&!save.herbs.includes(id)) save.herbs.push(id); });
+  save.stars[l.id]=Math.max(save.stars[l.id]||0,stars); if(isNew) save.cards.push(l.id); persist();
+  const next=G.idx+1<LEVELS.length;
+  screenEl.innerHTML=`<div class="scroll result">
+    <h2 style="font-size:28px">你幫到${l.npc.name}喇！</h2>
+    <img src="${avatarURL(l.npc.look,"open")}" style="width:110px;height:110px" class="pop" alt="">
+    <div class="big-stars">${[1,2,3].map(i=>`<span class="${i<=stars?"on":""}">★</span>`).join("")}</div>
+    <div class="score-row"><div>接藥<b class="${tone(catchPerfect,catchOk)}">${mark(catchPerfect,catchOk)}</b></div><div>火候<b class="${tone(firePerfect,fireOk)}">${mark(firePerfect,fireOk)}</b></div><div>問答<b class="${tone(quizPerfect,quizOk)}">${mark(quizPerfect,quizOk)}</b></div></div>
+    <div class="flash pop"><span class="tag">今關學到</span><p>${l.learn}</p></div>
+    <div class="flash pop"><span class="tag">${isNew?"新解鎖！":""}文化閃卡 #${G.idx+1}</span><h3>${l.card.t}</h3><p>${l.card.x}</p></div>
+    ${next?"":`<div class="flash"><span class="tag">今日三句</span><p>涼茶有清甜、有苦茶，要睇身體狀況，唔係越苦越好。<br>花怕大火，藥材多就要細火慢熬。<br>涼茶舖係街坊互相幫忙的地方。2006年列入非物質文化遺產。</p></div>`}
+    <div class="row">${next?`<button class="btn red bounce" id="nx">下一位街坊 →</button>`:`<button class="btn gold bounce" id="al">全部完成！睇圖鑑</button>`}
+      <button class="btn white small" id="again">再玩一次</button><button class="btn white small" id="mp">地圖</button><button class="btn white small" id="restart">重新開始</button></div>
+    ${stars>=3?coach("三粒星！你係真正的涼茶小師傅！"):stars===2?coach("兩粒星，小四達標！三粒星要接藥唔好接錯、火候大部分時間留喺綠色、問答全對。"):coach("一粒星，關卡完成。兩粒星要接藥少錯、火候大概留喺綠色、問答至少答啱一題。")}
+  </div>`;
+  Snd.fanfare(); screenEl.querySelectorAll(".big-stars span").forEach((s,i)=>setTimeout(()=>{ s.classList.add("show"); if(i<stars) Snd.star(i); },500+i*380));
+  if(isNew) setTimeout(()=>Snd.card(),1700);
+  if(next) $("#nx").onclick=()=>{ Snd.tap(); G.idx++; G.fails=0; go(showStory); }; else $("#al").onclick=()=>{ Snd.tap(); go(()=>showAlbum("cards")); };
+  $("#again").onclick=()=>{ Snd.tap(); G.fails=0; go(showStory); };
+  $("#mp").onclick=()=>{ Snd.tap(); go(showMap); };
+  $("#restart").onclick=()=>{ Snd.tap(); askRestart(); };
+}
+
+/* =========================================================
+   10. 圖鑑
+   ========================================================= */
+function learnedHerbs(){
+  const ids=new Set(save.herbs||[]);
+  LEVELS.forEach(l=>{ if(save.stars[l.id]||save.cards.includes(l.id)) l.recipe.forEach(id=>{ if(HERBS[id]&&id!=="water"&&id!=="pot") ids.add(id); }); });
+  return ids;
+}
+function showAlbum(tab){
+  Snd.music("quiz");
+  const learned=learnedHerbs();
+  const list=Object.keys(HERBS).filter(id=>id!=="water"&&id!=="pot");
+  screenEl.innerHTML=`<div class="scroll">
+    <div class="tabs"><button class="btn small ${tab==="cards"?"":"dim"}" id="t1">文化閃卡 ${save.cards.length}/7</button><button class="btn small gold ${tab==="herbs"?"":"dim"}" id="t2">百草圖鑑 ${learned.size}/${list.length}</button></div>
+    ${tab==="cards"?LEVELS.map((l,i)=>save.cards.includes(l.id)
+      ?`<div class="flash"><span class="tag">閃卡 #${i+1}・${TEAS[l.id].name}</span><h3>${l.card.t}</h3><p>${l.card.x}</p></div>`
+      :`<div class="flash locked">🔒 完成第 ${i+1} 關（${l.npc.name}）解鎖</div>`).join("")
+    :`<div class="herb-grid">${list.map((id,i)=>learned.has(id)
+      ?`<div class="herb" data-i="${i}"><img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b><small>${HERBS[id].desc}</small></div>`
+      :`<div class="herb" style="pointer-events:none"><div class="locked">🔒<br>未學過</div></div>`).join("")}</div>`}
+    <div class="row" style="margin-top:14px"><button class="btn white small" id="bk">← 返回地圖</button></div>
+  </div>`;
+  $("#t1").onclick=()=>{ Snd.tap(); showAlbum("cards"); }; $("#t2").onclick=()=>{ Snd.tap(); showAlbum("herbs"); };
+  $("#bk").onclick=()=>{ Snd.tap(); go(showMap); };
+  screenEl.querySelectorAll(".herb").forEach(h=>h.onclick=()=>{ Snd.pop((+h.dataset.i%8)+1); h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); });
+}
+
+/* =========================================================
+   11. 啟動
+   ========================================================= */
+$("#home").onclick=()=>{ Snd.init(); Snd.tap(); go(showTitle); };
+$("#musicBtn").onclick=(e)=>{ const on=Snd.toggleMusic(); e.currentTarget.classList.toggle("off",!on); };
+$("#sfxBtn").onclick=(e)=>{ const on=Snd.toggleSfx(); e.currentTarget.classList.toggle("off",!on); };
+document.addEventListener("pointerdown",()=>Snd.init(),{once:true});
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) Snd.suspend(); else Snd.resume(); });
+updateHud();
+screenEl.innerHTML=`<div class="scroll"><div class="title"><div class="sub">鋪開茶檔…</div></div></div>`;
+preloadArt().then(()=>showTitle());
+</script>
+</body>
+</html>
