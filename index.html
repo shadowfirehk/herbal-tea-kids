@@ -113,13 +113,13 @@ h1,h2,h3{margin:0}
   #app{max-width:980px}
   .lv-grid{grid-template-columns:repeat(4,1fr)}
   .brew{padding-bottom:16px}
-  .brew-board{display:grid;grid-template-columns:1.25fr .75fr;grid-template-areas:"stage top" "stage bar" "stage labels" "stage track" "stage acts";align-content:stretch}
+  .brew-board{display:grid;grid-template-columns:1.25fr .75fr;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"stage top" "stage bar" "stage labels" "stage track" "stage acts";align-content:start}
   .brew-stage{grid-area:stage;min-height:420px}
   .brew-top{grid-area:top}
   .brew-bar{grid-area:bar}
   .heat-labels{grid-area:labels}
   .heat-track{grid-area:track}
-  .brew-acts{grid-area:acts}
+  .brew-acts{grid-area:acts;align-self:end}
 }
 .ev.herb{background:#ffe08a;color:var(--ink);display:flex;align-items:center;gap:4px}
 .ev.herb img{width:28px;height:28px;object-fit:contain}
@@ -858,8 +858,11 @@ function showCatch(){
   const done=()=>l.recipe.every(id=>S.got[id]>=need);
   const burst=(x,y,col,n=12)=>{ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=80+Math.random()*180; S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.7,col,sz:4+Math.random()*5}); } };
   const say=(text,x,y,col)=>S.texts.push({text,x,y,life:1,col});
+  const potSize=()=>Math.min(200,Math.max(140,W*0.2));
   function spawn(){
-    const r=Math.min(36,W*0.08), x=r+Math.random()*(W-2*r), roll=Math.random();
+    const r=Math.min(36,W*0.08), pot=potSize();
+    const span=Math.min(W-2*r,pot*4.2);
+    const x= (W-span)/2 + r + Math.random()*Math.max(8,span-2*r), roll=Math.random();
     const needed=l.recipe.filter(id=>S.got[id]<need);
     let id,kind;
     const goodCut=tutorial?0.74:0.5, hazCut=tutorial?0.84:0.62;
@@ -888,7 +891,7 @@ function showCatch(){
     if(S.phase==="play"){
       S.time-=dt; S.spawn-=dt;
       if(S.spawn<=0){ spawn(); S.spawn=Math.max(0.5,(0.95-G.idx*0.05))/ease; }
-      const potW=Math.min(140,W*0.32), potTop=H*0.84-potW*0.4;
+      const potW=potSize(), potTop=H*0.84-potW*0.4;
       for(let i=S.items.length-1;i>=0;i--){ const it=S.items[i]; it.y+=it.vy*dt; it.rot+=it.vr*dt;
         if(it.y>potTop-it.r*0.4&&it.y<potTop+it.r&&Math.abs(it.x-S.px)<potW*0.55){
           S.items.splice(i,1); S.mouth=0.25;
@@ -913,7 +916,7 @@ function showCatch(){
       c.save(); c.translate(it.x,it.y); c.rotate(Math.sin(it.rot)*0.25); drawHerb(c,it.id,0,0,it.r); c.restore();
       const nm=itemName(it.id); if(nm) drawNameTag(c,nm,it.x,it.y+it.r+(many?20:14),many);
     });
-    const potW=Math.min(140,W*0.32);
+    const potW=potSize();
     drawCatchPot(c,S.px,H*0.84-potW*0.12,potW,S.mouth,S.tilt);
     S.parts.forEach(p=>{ c.globalAlpha=Math.max(0,p.life/0.7); c.beginPath(); c.arc(p.x,p.y,p.sz,0,Math.PI*2); c.fillStyle=p.col; c.fill(); }); c.globalAlpha=1;
     S.texts.forEach(t=>{ c.globalAlpha=Math.min(1,t.life*2); c.font="900 20px system-ui,sans-serif"; c.textAlign="center"; c.lineWidth=5; c.strokeStyle="#fff"; c.strokeText(t.text,t.x,t.y); c.fillStyle=t.col; c.fillText(t.text,t.x,t.y); }); c.globalAlpha=1;
