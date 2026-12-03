@@ -106,7 +106,21 @@ h1,h2,h3{margin:0}
 .brew-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#86efac,#15803d)}
 .brew-stage{position:relative;flex:1;min-height:150px;background:#fff8e6;border:3px solid #f0e0c0;border-radius:18px;overflow:hidden}
 .brew-stage canvas{width:100%;height:100%;display:block;touch-action:none}
-.ev{position:absolute;z-index:2;border:3px solid var(--ink);border-radius:999px;font:inherit;font-weight:900;font-size:13px;line-height:1.25;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 var(--ink);max-width:54%;text-align:left}
+.ev{position:absolute;z-index:2;border:3px solid var(--ink);border-radius:999px;font:inherit;font-weight:900;font-size:13px;line-height:1.25;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 var(--ink);max-width:46%;text-align:left}
+.cert{text-align:center}
+.cert .rank{display:inline-block;margin:8px 0;background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:900}
+@media (min-width:768px){
+  #app{max-width:980px}
+  .lv-grid{grid-template-columns:repeat(4,1fr)}
+  .brew{padding-bottom:16px}
+  .brew-board{display:grid;grid-template-columns:1.25fr .75fr;grid-template-areas:"stage top" "stage bar" "stage labels" "stage track" "stage acts";align-content:stretch}
+  .brew-stage{grid-area:stage;min-height:420px}
+  .brew-top{grid-area:top}
+  .brew-bar{grid-area:bar}
+  .heat-labels{grid-area:labels}
+  .heat-track{grid-area:track}
+  .brew-acts{grid-area:acts}
+}
 .ev.herb{background:#ffe08a;color:var(--ink);display:flex;align-items:center;gap:4px}
 .ev.herb img{width:28px;height:28px;object-fit:contain}
 .ev.boil{background:#e7f6ff;color:#1769aa}
@@ -150,7 +164,7 @@ h1,h2,h3{margin:0}
 .big-stars span.on{color:var(--gold)}
 .big-stars span.show{animation:starIn .45s cubic-bezier(.2,1.8,.4,1) forwards}
 @keyframes starIn{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
-.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.score-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .score-row div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 2px;font-size:13px;font-weight:900}
 .score-row b{display:block;font-size:16px}
 .score-row b.ok{color:var(--jade-d)}
@@ -174,7 +188,7 @@ h1,h2,h3{margin:0}
 .herb b{display:block;font-size:14px}
 .herb small{display:block;font-size:11px;color:var(--muted);font-weight:700;line-height:1.3;margin-top:2px}
 .locked{display:grid;place-items:center;min-height:110px;text-align:center;color:var(--muted);font-weight:900;background:#ece2cc}
-.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;padding:8px 16px;border-radius:999px;z-index:9;font-size:15px;white-space:nowrap}
+input,textarea{user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -207,9 +221,9 @@ const HERBS = {
   herbBundle:{name:"廿四味藥包",desc:"好多種苦味藥材，「廿四」即係好多。"},
   selfheal:{name:"夏枯草",desc:"似迷你松果，令茶色變深。"},
   jigucao:{name:"雞骨草",desc:"細細長長的草藤，用來祛濕。"},
-  hempseed:{name:"火麻仁",desc:"小小種子，口感潤滑。"},
-  monkfruit:{name:"羅漢果",desc:"圓圓果子，天然甜味，潤喉。"},
-  mistletoe:{name:"桑寄生",desc:"長在樹上的植物，適合慢火。"},
+  hempseed:{name:"火麻仁",desc:"小小種子，口感潤滑。今次茶檔冇用到，係額外小知識。",extra:true},
+  monkfruit:{name:"羅漢果",desc:"圓圓果子，天然甜味，潤喉。今次茶檔冇用到，係額外小知識。",extra:true},
+  mistletoe:{name:"桑寄生",desc:"長在樹上的植物，適合慢火。今次茶檔冇用到，係額外小知識。",extra:true},
   sugarcane:{name:"竹蔗",desc:"清甜多汁的甘蔗。"},
   imperatae:{name:"茅根",desc:"白色草根，竹蔗的好朋友。"},
   licorice:{name:"甘草",desc:"圓片有年輪紋，帶甜味。"},
@@ -261,10 +275,11 @@ const LEVELS = [
   card:{t:"五花茶的傳說",x:"相傳五嶺山下大水之後好多人唔舒服，老婆婆摘咗路邊五種花熬水。五花係金銀花、菊花、木棉花、槐花同葛花。"},
   thanks:"花香好清新，一啲都唔苦！我精神返晒！"},
  {id:"cold-tea",npc:{name:"明哥",role:"1960年代工廠工人",look:"factory"},
-  problem:"工廠又焗又多棉絮，我喉嚨痛、頭又痛。但聽日仲要開工，唔敢請假……",
+  problem:"工廠又焗又多棉絮，我喉嚨痛、頭又痛。但聽日仲要開工，唔敢請假。六十年代請假會少人工。",
   choices:["cold-tea","sugarcane-root","old-hk"],hint:"明哥「喉嚨痛、頭痛」，要清清涼涼舒喉的茶！",
   recipe:["honeysuckle","chrysanthemum","mint","licorice"],water:"mid",heat:"mid",
   learn:"喉嚨痛可以揀有薄荷、金銀花的茶。<br>但涼茶唔可以代替睇醫生。<br>六十年代請假會少咗人工。",
+  teach:"六十年代請假會少咗人工，所以小病都唔敢休息。涼茶可以舒喉，但唔可以代替睇醫生。",
   nudge:"想想邊款清涼舒喉，同工人點解唔敢請假。",
   quiz:[{q:"明哥喉嚨痛、頭痛，邊款最對路？",o:["清甜的竹蔗茅根，適合怕苦","人情味的淡茶，適合送街坊","有薄荷、金銀花的感冒茶"],a:2,e:"感冒茶用薄荷同金銀花，清涼舒喉。唔舒服最緊要睇醫生。"},
         {q:"六十年代好多工人病咗都唔敢請假，主要因為？",o:["請假會少咗人工，生活更難","工時短，請一日都唔影響收入","有病假津貼，請假反而多人工"],a:0,e:"當時工作時間長，小病都去涼茶舖飲一碗，唔敢請假扣人工。"}],
@@ -276,7 +291,7 @@ const LEVELS = [
   recipe:["jigucao","selfheal","rocksugar"],water:"mid",heat:"low",
   learn:"食得多煎炸，唔代表要飲最苦的茶。<br>雞骨草茶係日常祛濕。<br>身體唔舒服，涼茶代替唔到醫生。",
   nudge:"想想係咪越苦越好，同美姨同阿晴的需要有咩分別。",
-  quiz:[{q:"飲涼茶，邊個講法先啱？",o:["越苦越有效，所以日日飲","邊款出名就飲邊款","要睇身體狀況，唔係越苦越好"],a:2,e:"雞骨草茶用嚟日常調理。唔舒服就要睇醫生，唔好靠涼茶硬頂。"},
+  quiz:[{q:"飲涼茶，邊個講法先啱？",o:["涼茶要雪凍飲先叫涼茶","飲完就唔使睇醫生","要睇身體狀況，唔係越苦越好"],a:2,e:"涼茶唔使雪凍，亦代替唔到醫生。要睇身體狀況，唔係越苦越好。"},
         {q:"美姨同阿晴都想祛濕。美姨食得多火鍋炸雞，點解更啱雞骨草茶？",o:["佢要日常調理，五花茶就溫和啲","佢最怕苦，要最甜的竹蔗茅根","佢喺碼頭搬貨，要最苦的廿四味"],a:0,e:"煎炸容易令人覺得熱氣。雞骨草茶係日常祛濕，仍然唔係越苦越好。"}],
   card:{t:"食得健康最重要",x:"香港濕熱，再加上煎炸食物，就容易覺得熱氣。雞骨草茶只係日常調理，代替唔到睇醫生。"},
   thanks:"舒服返好多！我以後要少食炸雞，多食菜！"},
@@ -295,16 +310,18 @@ const LEVELS = [
   choices:["three-winter","twenty-four","old-hk"],hint:"俊彥鍾意「科學研究」，有一款茶係科學家研究出來的！",
   recipe:["honeysuckle","selfheal","licorice"],water:"mid",heat:"mid",
   learn:"三冬茶同植物學家胡秀英教授有關。<br>傳統經驗可以同科學一齊研究。<br>有花朵的茶要用中火，唔好煲焦。",
+  teach:"植物學家胡秀英教授研究香港本土植物，研製出三冬茶。傳統經驗可以同科學一齊研究。",
   nudge:"想想胡教授研究啲咩，同傳統可唔可以同科學一齊睇。",
   quiz:[{q:"胡秀英教授主要研究啲咩？",o:["香港的天氣同氣候","香港本土植物","涼茶舖的歷史同建築"],a:1,e:"胡秀英教授係植物學家，研究香港本土植物，研製出三冬茶。"},
         {q:"三冬茶的故事最想講咩？",o:["傳說講過就一定真，科學只係事後補口","傳統同科學要分開，唔可以一齊研究","傳統經驗可以同科學一齊研究"],a:2,e:"傳統知識加上科學研究，先會變成更清楚的知識。"}],
   card:{t:"科學家與涼茶",x:"植物學家胡秀英教授細個時病重，靠草藥救返。長大後研究香港本土植物，研製出三冬茶。<br>遊戲簡化，唔係完整藥方。"},
   thanks:"原來傳統同科學可以合作！我要返去同學會分享！"},
  {id:"old-hk",npc:{name:"華叔",role:"舊香港涼茶舖師傅",look:"master"},
-  problem:"就收舖喇，門口有個生病又冇錢的小朋友……我哋煲碗淡茶送俾佢！今年制水，要慳水呀！",
+  problem:"就收舖喇，門口有個生病又冇錢的小朋友……我哋煲碗淡茶送俾佢！今年1963年制水，四日先供水一次，要慳水呀！",
   choices:["old-hk","twenty-four","three-winter"],hint:"華叔想送一碗「淡茶」，充滿人情味的那一款！",
   recipe:["licorice","rocksugar","chrysanthemum"],water:"low",heat:"low",
   learn:"淡茶用甘草、冰糖、菊花，清淡少水。<br>1963年制水，四日先供水一次。<br>涼茶舖係街坊互相幫忙的地方。",
+  teach:"1963年制水，四日先供水一次，所以淡茶要慳水。涼茶舖係街坊互相幫忙的地方。",
   nudge:"想想涼茶舖係咪只賣茶，同制水的時候要唔要慳水。",
   quiz:[{q:"以前的涼茶舖，除咗賣茶，仲係咩地方？",o:["只負責賣茶，街坊唔會喺度傾偈","街坊傾偈、互相幫忙的地方","主要係醫生駐診的診所"],a:1,e:"涼茶舖係街坊傾偈、互相照顧的地方。"},
         {q:"1963年制水，同華叔煲「淡茶」有咩關係？",o:["四日先供水一次，所以要慳水","制水只係限制泳灘，屋企用水冇影響","水供應充足，淡茶只係因為味道淡"],a:0,e:"當時四日先供水一次，大家排隊儲水。師傅仍然煲碗淡茶送人。2006年，涼茶列入國家級非物質文化遺產。"}],
@@ -703,6 +720,9 @@ const persist=()=>{ try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}cat
 const $=(s,r=document)=>r.querySelector(s);
 const screenEl=$("#screen");
 function updateHud(){ $("#starNum").textContent=Object.values(save.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3; }
+function starTotal(){ return Object.values(save.stars).reduce((a,b)=>a+(b||0),0); }
+function rankName(){ const n=starTotal(); if(n>=18) return "街坊大掌櫃"; if(n>=13) return "涼茶小師傅"; if(n>=8) return "睇火能手"; if(n>=4) return "執藥小幫手"; return "茶檔學徒"; }
+function teachBox(l){ return l.teach?`<div class="explain">街坊話你知：${l.teach}</div>`:""; }
 let G={idx:0,freePlay:false,catchHearts:3,waterOK:true,fireEff:0,quizOK:0,fails:0};
 let raf=null, cleanup=null;
 function stopAll(){ if(raf) cancelAnimationFrame(raf); raf=null; if(cleanup){ cleanup(); cleanup=null; } Snd.stopPour(); Snd.stopFire(); }
@@ -724,7 +744,7 @@ function askRestart(){
   $("#no").onclick=()=>{ Snd.tap(); o.remove(); };
   $("#yes").onclick=()=>{
     Snd.tap();
-    save={stars:{},cards:[],herbs:[]};
+    save={stars:{},cards:[],herbs:[],run:{},name:"",rushBest:0};
     G.idx=0; G.fails=0; G.freePlay=false; G.quizOK=0; G.teaWrong=0;
     persist(); o.remove(); go(showTitle);
   };
@@ -748,16 +768,30 @@ function showMap(){
   Snd.music("shop");
   screenEl.innerHTML=`<div class="scroll">
     <div class="map-head"><h2>邊位街坊要幫手？</h2><label class="toggle"><input type="checkbox" id="free" ${G.freePlay?"checked":""}>老師模式</label></div>
+    <div class="explain">而家稱號：${rankName()}　★ ${starTotal()}/${LEVELS.length*3}</div>
     <div class="lv-grid">${LEVELS.map((l,i)=>{ const st=save.stars[l.id]||0, ok=unlocked(i); return `
       <button class="lv ${st?"done":""} ${ok?"":"lock"}" data-i="${i}">
         <span class="no">${i+1}</span><img src="${avatarURL(l.npc.look)}" alt="${l.npc.name}">
         <b>${l.npc.name}</b><small>${l.npc.role}</small>${l.pick?`<span class="rec">課堂精選</span>`:""}<div class="stars">${starsHTML(st)}</div>
       </button>`; }).join("")}</div>
     ${coach("課堂時間緊，可以先玩有「課堂精選」的三關。學生自己玩，請關住老師模式。")}
-    <div class="row" style="margin-top:12px"><button class="btn white small" id="reset">重新開始</button></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn white small" id="cert">課堂證書</button>
+      <button class="btn gold small" id="rush">繁忙茶檔</button>
+      <button class="btn white small" id="reset">重新開始</button>
+    </div>
+    ${LEVELS.some(l=>save.stars[l.id])?`<div class="row" style="margin-top:10px">${LEVELS.map((l,i)=>save.stars[l.id]?`<button class="btn white small rq" data-i="${i}">${l.npc.name}問答</button>`:"").join("")}</div>`:""}
   </div>`;
   $("#free").onchange=(e)=>{ Snd.tap(); G.freePlay=e.target.checked; showMap(); };
   $("#reset").onclick=()=>{ Snd.tap(); askRestart(); };
+  $("#cert").onclick=()=>{ Snd.tap(); go(showCert); };
+  $("#rush").onclick=()=>{ Snd.tap(); go(showRush); };
+  screenEl.querySelectorAll(".rq").forEach(b=>b.onclick=()=>{
+    Snd.tap(); const i=+b.dataset.i; G.idx=i;
+    const r=(save.run||{})[LEVELS[i].id]||{};
+    G.catchHearts=r.hearts??3; G.fireEff=r.fire??0; G.teaWrong=r.tea?1:0;
+    G.quizOK=0; G.qi=0; go(showQuiz);
+  });
   screenEl.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(!unlocked(i)){ Snd.wrong(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); toast("先完成上一關！"); return; } Snd.tap(); G.idx=i; G.fails=0; go(showStory); });
 }
 
@@ -766,11 +800,12 @@ function showMap(){
    ========================================================= */
 function showStory(){
   const l=LV(); Snd.music("shop"); G.teaWrong=0;
+  const picks=[...l.choices].sort(()=>Math.random()-0.5);
   screenEl.innerHTML=`<div class="scroll">
     <div class="npc-box"><img src="${avatarURL(l.npc.look)}" alt=""><span class="npc-name">第${G.idx+1}關・${l.npc.name}（${l.npc.role}）</span></div>
     <div class="bubble pop">${l.problem}</div>
     <div class="ask">你會煲邊款涼茶俾${l.npc.name}？</div>
-    <div class="tea-row">${l.choices.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
+    <div class="tea-row">${picks.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
     <div id="cbox">${coach("留心聽街坊講咩煩惱，再揀最啱的涼茶！")}</div>
   </div>`;
   screenEl.querySelectorAll(".tea").forEach(b=>b.onclick=()=>{
@@ -795,7 +830,7 @@ function showCatch(){
       <h2>${tutorial?"練習：執藥材":"執藥材！"}</h2>
       <div class="how">👆 左右拖動藥煲，只接藥方上的藥材</div>
       <div class="ico-row">${l.recipe.map(id=>`<span><img src="${herbURL(id)}" alt="">${HERBS[id].name} ×${need}</span>`).join("")}</div>
-      <p style="margin-top:0">${tutorial?"練習關跌得慢啲，錯藥亦少啲。":many?"五樣藥，每樣接 1 次就得。跌得慢啲，睇清個名先接。":""}限時 ${CATCH_SEC} 秒。避開其他藥材、蟲蟲同石頭！有 3 個心心。</p>
+      <p style="margin-top:0">${tutorial?"練習關跌得慢啲，錯藥亦少啲。":many?"五樣藥，每樣接 1 次就得。跌得慢啲，睇清個名先接。":""}${l.id==="three-winter"&&l.teach?"<br>"+l.teach+"<br>":""}限時 ${CATCH_SEC} 秒。避開其他藥材、蟲蟲同石頭！有 3 個心心。</p>
       <button class="btn red block bounce" id="start">開始！</button>
     </div></div></div>`;
   const cv=$("#cv"); let {c,W,H}=fitCanvas(cv);
@@ -815,9 +850,10 @@ function showCatch(){
     if(S.phase!=="play"&&S.phase!=="count") return;
     const back=S.phase; S.phase="pause";
     const o=document.createElement("div"); o.className="overlay"; o.id="pauseOv";
-    o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>準備好再繼續。</p><button class="btn block" id="resume">繼續</button></div>`;
+    o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>準備好再繼續。</p><button class="btn block" id="resume">繼續</button><button class="btn white block" id="tomap" style="margin-top:8px">返回地圖</button></div>`;
     screenEl.querySelector(".game").appendChild(o);
     $("#resume").onclick=()=>{ Snd.tap(); S.phase=back; o.remove(); last=performance.now(); };
+    $("#tomap").onclick=()=>{ Snd.tap(); go(showMap); };
   };
   const done=()=>l.recipe.every(id=>S.got[id]>=need);
   const burst=(x,y,col,n=12)=>{ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=80+Math.random()*180; S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.7,col,sz:4+Math.random()*5}); } };
@@ -1020,9 +1056,10 @@ function showBrew(){
     if(S.phase!=="play") return;
     S.phase="pause"; Snd.stopFire();
     const o=document.createElement("div"); o.className="overlay";
-    o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>火力同時間都停咗。</p><button class="btn block" id="resume">繼續</button></div>`;
+    o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>火力同時間都停咗。</p><button class="btn block" id="resume">繼續</button><button class="btn white block" id="tomap" style="margin-top:8px">返回地圖</button></div>`;
     screenEl.querySelector(".brew").appendChild(o);
     $("#resume").onclick=()=>{ Snd.tap(); o.remove(); S.phase="play"; Snd.setFire(S.heat); last=performance.now(); };
+    $("#tomap").onclick=()=>{ Snd.tap(); go(showMap); };
   };
   function finish(win){
     if(S.phase==="done") return;
@@ -1094,7 +1131,7 @@ function showBrew(){
 function showQuiz(){
   const l=LV(); Snd.music("quiz"); const q=l.quiz[G.qi];
   screenEl.innerHTML=`<div class="scroll">
-    ${G.qi===0?`<div class="npc-box"><img src="${avatarURL(l.npc.look)}" style="width:96px;height:96px" alt=""></div><div class="bubble pop">「${l.thanks}」</div>`:""}
+    ${G.qi===0?`<div class="npc-box"><img src="${avatarURL(l.npc.look)}" style="width:96px;height:96px" alt=""></div><div class="bubble pop">「${l.thanks}」</div>${teachBox(l)}`:""}
     <div class="card q-card pop">
       <div class="q-head"><span>小師傅快問快答</span><span>${G.qi+1} / ${l.quiz.length}</span></div>
       <h2>${q.q}</h2>
@@ -1111,6 +1148,8 @@ function showQuiz(){
 }
 function showResult(){
   const l=LV(); Snd.music("shop");
+  save.run=save.run||{};
+  save.run[l.id]={hearts:G.catchHearts,fire:G.fireEff,tea:G.teaWrong?1:0};
   const five=l.id==="five-flower";
   const catchPerfect=five?G.catchHearts>=2:G.catchHearts>=3, catchOk=G.catchHearts>=2;
   const firePerfect=G.fireEff>=0.7, fireOk=G.fireEff>=0.45;
@@ -1130,18 +1169,19 @@ function showResult(){
     <h2 style="font-size:28px">你幫到${l.npc.name}喇！</h2>
     <img src="${avatarURL(l.npc.look,"open")}" style="width:110px;height:110px" class="pop" alt="">
     <div class="big-stars">${[1,2,3].map(i=>`<span class="${i<=stars?"on":""}">★</span>`).join("")}</div>
-    <div class="score-row"><div>接藥<b class="${tone(catchPerfect,catchOk)}">${mark(catchPerfect,catchOk)}</b></div><div>火候<b class="${tone(firePerfect,fireOk)}">${mark(firePerfect,fireOk)}</b></div><div>問答<b class="${tone(quizPerfect,quizOk)}">${mark(quizPerfect,quizOk)}</b></div></div>
+    <div class="score-row"><div>接藥<b class="${tone(catchPerfect,catchOk)}">${mark(catchPerfect,catchOk)}</b></div><div>火候<b class="${tone(firePerfect,fireOk)}">${mark(firePerfect,fireOk)}</b></div><div>問答<b class="${tone(quizPerfect,quizOk)}">${mark(quizPerfect,quizOk)}</b></div><div>揀茶<b class="${G.teaWrong?"no":"ok"}">${G.teaWrong?"揀錯咗":"一次揀啱"}</b></div></div>
     <div class="flash pop"><span class="tag">今關學到</span><p>${l.learn}</p></div>
     <div class="flash pop"><span class="tag">${isNew?"新解鎖！":""}文化閃卡 #${G.idx+1}</span><h3>${l.card.t}</h3><p>${l.card.x}</p></div>
     ${next?"":`<div class="flash"><span class="tag">今日三句</span><p>涼茶有清甜、有苦茶，要睇身體狀況，唔係越苦越好。<br>花怕大火，藥材多就要細火慢熬。<br>涼茶舖係街坊互相幫忙的地方。2006年列入非物質文化遺產。</p></div>`}
     <div class="row">${next?`<button class="btn red bounce" id="nx">下一位街坊 →</button>`:`<button class="btn gold bounce" id="al">全部完成！睇圖鑑</button>`}
-      <button class="btn white small" id="again">再玩一次</button><button class="btn white small" id="mp">地圖</button><button class="btn white small" id="restart">重新開始</button></div>
-    ${stars>=3?coach("三粒星！你係真正的涼茶小師傅！"):stars===2?coach("兩粒星，小四達標！三粒星要接藥唔好接錯、火候大部分時間留喺綠色、問答全對。"):coach("一粒星，關卡完成。兩粒星要接藥少錯、火候大概留喺綠色、問答至少答啱一題。")}
+      <button class="btn white small" id="again">再玩一次</button><button class="btn white small" id="quiz">重溫問答</button><button class="btn white small" id="mp">地圖</button><button class="btn white small" id="restart">重新開始</button></div>
+    ${G.teaWrong&&allPerfect?coach("三項都做到，但揀茶揀錯咗，所以最多兩星。"):stars>=3?coach("三粒星！你係真正的涼茶小師傅！"):stars===2?coach("兩粒星，小四達標！三粒星要一次揀啱、接藥唔好接錯、火候大部分時間留喺綠色、問答全對。"):coach("一粒星，關卡完成。兩粒星要接藥少錯、火候大概留喺綠色、問答至少答啱一題。")}
   </div>`;
   Snd.fanfare(); screenEl.querySelectorAll(".big-stars span").forEach((s,i)=>setTimeout(()=>{ s.classList.add("show"); if(i<stars) Snd.star(i); },500+i*380));
   if(isNew) setTimeout(()=>Snd.card(),1700);
   if(next) $("#nx").onclick=()=>{ Snd.tap(); G.idx++; G.fails=0; go(showStory); }; else $("#al").onclick=()=>{ Snd.tap(); go(()=>showAlbum("cards")); };
   $("#again").onclick=()=>{ Snd.tap(); G.fails=0; go(showStory); };
+  $("#quiz").onclick=()=>{ Snd.tap(); G.quizOK=0; G.qi=0; go(showQuiz); };
   $("#mp").onclick=()=>{ Snd.tap(); go(showMap); };
   $("#restart").onclick=()=>{ Snd.tap(); askRestart(); };
 }
@@ -1149,34 +1189,106 @@ function showResult(){
 /* =========================================================
    10. 圖鑑
    ========================================================= */
+const TASTE={honeysuckle:"花香",chrysanthemum:"花香",kapok:"花香",pueraria:"花香",sophora:"花香",herbBundle:"甘苦",selfheal:"甘苦",jigucao:"甘苦",hempseed:"潤滑",monkfruit:"清甜",mistletoe:"淡",sugarcane:"清甜",imperatae:"清甜",licorice:"帶甜",mint:"清涼",rocksugar:"清甜"};
+function recipeHerbIds(){ return [...new Set(LEVELS.flatMap(l=>l.recipe))].filter(id=>HERBS[id]&&!HERBS[id].extra); }
+function extrasOpen(){ return LEVELS.filter(l=>save.stars[l.id]).length>=3; }
+function herbDetail(id){
+  const teas=LEVELS.filter(l=>l.recipe.includes(id)).map(l=>TEAS[l.id].name);
+  const o=document.createElement("div"); o.className="overlay";
+  o.innerHTML=`<div class="card pop"><img src="${herbURL(id)}" style="width:96px;height:96px;object-fit:contain" alt=""><h2>${HERBS[id].name}</h2><p>味道：${TASTE[id]||"看說明"}<br>${teas.length?"用於："+teas.join("、"):"今次七款茶沒用到，當小知識。"}<br>${HERBS[id].desc}</p><button class="btn block" id="ok">知道喇</button></div>`;
+  screenEl.appendChild(o);
+  $("#ok").onclick=()=>{ Snd.tap(); o.remove(); };
+}
 function learnedHerbs(){
   const ids=new Set(save.herbs||[]);
-  LEVELS.forEach(l=>{ if(save.stars[l.id]||save.cards.includes(l.id)) l.recipe.forEach(id=>{ if(HERBS[id]&&id!=="water"&&id!=="pot") ids.add(id); }); });
+  LEVELS.forEach(l=>{ if(save.stars[l.id]||save.cards.includes(l.id)) l.recipe.forEach(id=>{ if(HERBS[id]&&!HERBS[id].extra) ids.add(id); }); });
   return ids;
 }
 function showAlbum(tab){
   Snd.music("quiz");
   const learned=learnedHerbs();
-  const list=Object.keys(HERBS).filter(id=>id!=="water"&&id!=="pot");
+  const core=recipeHerbIds();
+  const extras=Object.keys(HERBS).filter(id=>HERBS[id].extra);
+  const open=extrasOpen();
+  const total=core.length+extras.length;
+  const got=core.filter(id=>learned.has(id)).length+(open?extras.length:0);
   screenEl.innerHTML=`<div class="scroll">
-    <div class="tabs"><button class="btn small ${tab==="cards"?"":"dim"}" id="t1">文化閃卡 ${save.cards.length}/7</button><button class="btn small gold ${tab==="herbs"?"":"dim"}" id="t2">百草圖鑑 ${learned.size}/${list.length}</button></div>
+    <div class="tabs"><button class="btn small ${tab==="cards"?"":"dim"}" id="t1">文化閃卡 ${save.cards.length}/7</button><button class="btn small gold ${tab==="herbs"?"":"dim"}" id="t2">百草圖鑑 ${got}/${total}</button></div>
     ${tab==="cards"?LEVELS.map((l,i)=>save.cards.includes(l.id)
       ?`<div class="flash"><span class="tag">閃卡 #${i+1}・${TEAS[l.id].name}</span><h3>${l.card.t}</h3><p>${l.card.x}</p></div>`
       :`<div class="flash locked">🔒 完成第 ${i+1} 關（${l.npc.name}）解鎖</div>`).join("")
-    :`<div class="herb-grid">${list.map((id,i)=>learned.has(id)
-      ?`<div class="herb" data-i="${i}"><img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b><small>${HERBS[id].desc}</small></div>`
-      :`<div class="herb" style="pointer-events:none"><div class="locked">🔒<br>未學過</div></div>`).join("")}</div>`}
+    :`<div class="herb-grid">${core.map(id=>learned.has(id)
+      ?`<div class="herb" data-id="${id}"><img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b><small>${TASTE[id]||""}</small></div>`
+      :`<div class="herb" style="pointer-events:none"><div class="locked">🔒<br>${HERBS[id].name}</div></div>`).join("")}
+      ${extras.map(id=>open
+        ?`<div class="herb" data-id="${id}"><img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b><small>小知識</small></div>`
+        :`<div class="herb" style="pointer-events:none"><div class="locked">🔒<br>完成3關<br>解鎖小知識</div></div>`).join("")}</div>`}
     <div class="row" style="margin-top:14px"><button class="btn white small" id="bk">← 返回地圖</button></div>
   </div>`;
   $("#t1").onclick=()=>{ Snd.tap(); showAlbum("cards"); }; $("#t2").onclick=()=>{ Snd.tap(); showAlbum("herbs"); };
   $("#bk").onclick=()=>{ Snd.tap(); go(showMap); };
-  screenEl.querySelectorAll(".herb").forEach(h=>h.onclick=()=>{ Snd.pop((+h.dataset.i%8)+1); h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); });
+  screenEl.querySelectorAll(".herb[data-id]").forEach(h=>h.onclick=()=>{ Snd.pop(3); herbDetail(h.dataset.id); });
+}
+function showCert(){
+  Snd.music("shop");
+  const done=LEVELS.filter(l=>save.stars[l.id]);
+  const learns=done.map(l=>l.npc.name+"："+l.learn.replace(/<br>/g,"")).join("<br>")||"完成一關之後，這裡會列出重點。";
+  screenEl.innerHTML=`<div class="scroll cert">
+    <h2>課堂證書</h2>
+    <div class="rank">${save.name?save.name+" · ":""}${rankName()}</div>
+    <p style="font-weight:900">★ ${starTotal()} / ${LEVELS.length*3}<br>完成 ${done.length} / 7 關</p>
+    <label style="font-weight:900;display:block;margin:8px 0">名字<br><input id="nm" maxlength="12" value="${(save.name||"").replace(/"/g,"")}" style="font:inherit;font-weight:900;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;width:80%"></label>
+    <div class="flash" style="text-align:left"><span class="tag">今日學到</span><p>${learns}</p></div>
+    <button class="btn block" id="saveN">儲存證書</button>
+    <button class="btn white block" id="back" style="margin-top:8px">返回地圖</button>
+  </div>`;
+  $("#saveN").onclick=()=>{ save.name=($("#nm").value||"").trim().slice(0,12); persist(); Snd.correct(); toast("證書已儲存："+rankName()); };
+  $("#back").onclick=()=>{ Snd.tap(); go(showMap); };
+}
+function showRush(){
+  Snd.music("action");
+  let left=45, score=0, cur=null;
+  const next=()=>{ const l=LEVELS[Math.random()*LEVELS.length|0]; cur={l,picks:[...l.choices].sort(()=>Math.random()-0.5)}; };
+  const draw=()=>{
+    next();
+    screenEl.innerHTML=`<div class="scroll">
+      <div class="map-head"><h2>繁忙茶檔</h2><b id="rt">${left}s　啱 ${score}</b></div>
+      <div class="npc-box"><img src="${avatarURL(cur.l.npc.look)}" alt=""><span class="npc-name">${cur.l.npc.name}</span></div>
+      <div class="bubble">${cur.l.problem}</div>
+      <div class="tea-row">${cur.picks.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
+      <p style="text-align:center;font-weight:800">45 秒快手配茶，唔計星星。最高紀錄 ${save.rushBest||0}。</p>
+    </div>`;
+    screenEl.querySelectorAll(".tea").forEach(b=>b.onclick=()=>{
+      if(b.dataset.id===cur.l.id){ score++; Snd.correct(); } else Snd.wrong();
+      const el=$("#rt"); if(el) el.textContent=left+"s　啱 "+score;
+      draw();
+    });
+  };
+  draw();
+  const t=setInterval(()=>{
+    left--;
+    const el=$("#rt"); if(el) el.textContent=left+"s　啱 "+score;
+    if(left<=0){
+      clearInterval(t);
+      save.rushBest=Math.max(save.rushBest||0,score); persist();
+      screenEl.innerHTML=`<div class="scroll cert"><h2>收舖！</h2><p style="font-weight:900;font-size:22px">你幫到 ${score} 位街坊。</p><p>最高紀錄 ${save.rushBest}</p><button class="btn block" id="back">返回地圖</button></div>`;
+      $("#back").onclick=()=>{ Snd.tap(); go(showMap); };
+    }
+  },1000);
+  cleanup=()=>clearInterval(t);
 }
 
 /* =========================================================
    11. 啟動
    ========================================================= */
-$("#home").onclick=()=>{ Snd.init(); Snd.tap(); go(showTitle); };
+function confirmHome(){
+  const o=document.createElement("div"); o.className="overlay";
+  o.innerHTML=`<div class="card pop"><h2>離開這關？</h2><p>返回首頁會唔計呢關未完成的進度。</p><button class="btn red block" id="yes">返回首頁</button><button class="btn white block" id="no" style="margin-top:8px">留低</button></div>`;
+  screenEl.appendChild(o);
+  $("#no").onclick=()=>{ Snd.tap(); o.remove(); };
+  $("#yes").onclick=()=>{ Snd.tap(); go(showTitle); };
+}
+$("#home").onclick=()=>{ Snd.init(); Snd.tap(); if(screenEl.querySelector(".game,.brew")) confirmHome(); else go(showTitle); };
 $("#musicBtn").onclick=(e)=>{ const on=Snd.toggleMusic(); e.currentTarget.classList.toggle("off",!on); };
 $("#sfxBtn").onclick=(e)=>{ const on=Snd.toggleSfx(); e.currentTarget.classList.toggle("off",!on); };
 document.addEventListener("pointerdown",()=>Snd.init(),{once:true});
