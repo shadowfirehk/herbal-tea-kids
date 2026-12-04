@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#1f7a5c" />
 <meta name="description" content="涼茶小師傅：小四至小六香港涼茶文化觸控遊戲。接藥材、控火煲茶、快問快答、收集文化閃卡。" />
 <title>涼茶小師傅｜香港涼茶街坊大冒險</title>
@@ -119,7 +119,14 @@ h1,h2,h3{margin:0}
   .brew-bar{grid-area:bar}
   .heat-labels{grid-area:labels}
   .heat-track{grid-area:track}
-  .brew-acts{grid-area:acts;align-self:end}
+  .brew-acts{grid-area:acts}
+}
+@media (min-width:768px) and (max-height:800px){
+  .brew-stage{min-height:220px}
+}
+@media (max-height:700px){
+  .brew-stage{min-height:120px}
+  .brew-acts button{min-height:52px;font-size:13px}
 }
 .ev.herb{background:#ffe08a;color:var(--ink);display:flex;align-items:center;gap:4px}
 .ev.herb img{width:28px;height:28px;object-fit:contain}
@@ -187,7 +194,10 @@ h1,h2,h3{margin:0}
 .tea img,.ico-row img{object-fit:contain}
 .herb b{display:block;font-size:14px}
 .herb small{display:block;font-size:11px;color:var(--muted);font-weight:700;line-height:1.3;margin-top:2px}
+.lv.lock{opacity:.72}
+.lv .lock-note{font-size:11px;color:var(--red-d);font-weight:900}
 .locked{display:grid;place-items:center;min-height:110px;text-align:center;color:var(--muted);font-weight:900;background:#ece2cc}
+.toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:30;max-width:88%;background:#3b2a1a;color:#fff;border:3px solid #fff;border-radius:999px;padding:10px 16px;font-weight:900;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 4px 0 #000;pointer-events:none}
 input,textarea{user-select:text;-webkit-user-select:text}
 </style>
 </head>
@@ -215,18 +225,21 @@ input,textarea{user-select:text;-webkit-user-select:text}
 const HERBS = {
   honeysuckle:{name:"金銀花",desc:"淡黃小花蕾，好香，怕大火煲太耐。"},
   chrysanthemum:{name:"菊花",desc:"黃色小花，花香清雅。"},
-  kapok:{name:"木棉花",desc:"香港春天常見的大紅花，可以祛濕。"},
+  kapok:{name:"木棉花",desc:"香港春天常見的大紅花。五花茶常見的材料之一。"},
   pueraria:{name:"葛花",desc:"五花茶其中一種花，氣味清淡。"},
   sophora:{name:"槐花",desc:"五花茶其中一種花，味道溫和。"},
   herbBundle:{name:"廿四味藥包",desc:"好多種苦味藥材，「廿四」即係好多。"},
   selfheal:{name:"夏枯草",desc:"似迷你松果，令茶色變深。"},
-  jigucao:{name:"雞骨草",desc:"細細長長的草藤，用來祛濕。"},
+  jigucao:{name:"雞骨草",desc:"細細長長的草藤。雞骨草茶的主要材料。"},
   hempseed:{name:"火麻仁",desc:"小小種子，口感潤滑。今次茶檔冇用到，係額外小知識。",extra:true},
   monkfruit:{name:"羅漢果",desc:"圓圓果子，天然甜味，潤喉。今次茶檔冇用到，係額外小知識。",extra:true},
   mistletoe:{name:"桑寄生",desc:"長在樹上的植物，適合慢火。今次茶檔冇用到，係額外小知識。",extra:true},
   sugarcane:{name:"竹蔗",desc:"清甜多汁的甘蔗。"},
   imperatae:{name:"茅根",desc:"白色草根，竹蔗的好朋友。"},
-  licorice:{name:"甘草",desc:"圓片有年輪紋，帶甜味。"},
+  licorice:{name:"甘草",desc:"圓片有年輪紋，帶甜味。可以配入三冬茶，但唔係「三冬」本身。"},
+  gangmei:{name:"崗梅根",desc:"梅葉冬青的根。三冬茶三種冬青科植物之一。"},
+  jiubiying:{name:"救必應",desc:"鐵冬青的樹皮，裏面係紅色。三冬茶三種冬青科植物之一。"},
+  kuding:{name:"苦丁茶",desc:"大葉冬青的葉。三冬茶三種冬青科植物之一。"},
   mint:{name:"薄荷",desc:"清涼香葉，唔可以煲太耐。"},
   rocksugar:{name:"冰糖",desc:"透明糖塊，令涼茶冇咁苦。"},
   water:{name:"清水",desc:"藥材靠水慢慢煲出味道。"},
@@ -236,13 +249,11 @@ const TEAS = {
   "sugarcane-root":{name:"竹蔗茅根",color:"#f3cf6f",garnish:"sugarcane",feature:"清甜好飲"},
   "five-flower":{name:"五花茶",color:"#eeb94d",garnish:"kapok",feature:"花香溫和"},
   "cold-tea":{name:"感冒茶",color:"#c8a64a",garnish:"mint",feature:"清涼舒喉"},
-  "jigucao-tea":{name:"雞骨草茶",color:"#a8702f",garnish:"jigucao",feature:"日常祛濕"},
+  "jigucao-tea":{name:"雞骨草茶",color:"#a8702f",garnish:"jigucao",feature:"日常涼茶"},
   "twenty-four":{name:"廿四味",color:"#4a2412",garnish:"herbBundle",feature:"好苦好濃"},
-  "three-winter":{name:"三冬茶",color:"#b37a33",garnish:"licorice",feature:"科學研究"},
+  "three-winter":{name:"三冬茶",color:"#b37a33",garnish:"gangmei",feature:"三種冬青"},
   "old-hk":{name:"街坊淡茶",color:"#dcb766",garnish:"pot",feature:"人情淡茶"}
 };
-const WATER_BAND = {low:[0.32,0.48],mid:[0.52,0.68],high:[0.72,0.88]};
-const HEAT_ZONE = {low:[18,42],mid:[44,68]};
 const P = { // 角色外觀
   elder:{skin:"#f7d3b4",hair:"#c9c9d2",style:"bun",glasses:true,shirt:"#c2507a"},
   student:{skin:"#ffdcc0",hair:"#2b2420",style:"pigtails",shirt:"#4a90e2",collar:"#fff"},
@@ -258,74 +269,74 @@ const LEVELS = [
   problem:"乖孫最怕苦！我想煲一款清甜、小朋友都肯飲的涼茶，你幫幫我好嗎？",
   choices:["sugarcane-root","twenty-four","cold-tea"],hint:"婆婆話孫仔「最怕苦」，要搵清甜嗰款！",
   recipe:["sugarcane","imperatae","rocksugar"],water:"high",heat:"low",
-  learn:"涼茶可以好清甜。<br>竹蔗茅根就係怕苦的小朋友都飲得落。<br>竹蔗、茅根要用細火慢慢煲。",
+  learn:"涼茶可以好清甜。<br>竹蔗茅根就係怕苦的小朋友都飲得落。<br>竹蔗、茅根要用細火慢慢煲。呢個係遊戲材料，唔係藥方。",
   nudge:"想想邊款唔苦，同埋根莖應該用快火定慢火。",
   quiz:[{q:"邊款飲落清甜，怕苦的小朋友都肯飲？",o:["廿四味，藥材多又濃","竹蔗茅根","感冒茶，薄荷味清涼"],a:1,e:"竹蔗同茅根清甜，所以怕苦都飲得落。"},
         {q:"竹蔗、茅根這類根莖，火候要點樣？",o:["大火快煲，味道先出","中火即可，同時要清涼","細火慢慢煲"],a:2,e:"根莖要用細火慢慢煲，先出到清甜味。"}],
   card:{t:"涼茶走進家庭",x:"涼茶唔一定好苦。竹蔗茅根清甜易入口，長輩喺屋企煲茶，係將關心放進一碗茶裏。"},
   thanks:"好清甜！乖孫一口氣飲晒，多謝你呀！"},
  {id:"five-flower",pick:true,npc:{name:"阿晴",role:"梅雨天的小學生",look:"student"},
-  problem:"落雨天又熱又濕，我覺得全身好重、冇胃口……但係我好怕苦！",
-  choices:["five-flower","twenty-four","jigucao-tea"],hint:"阿晴怕苦又覺得「濕」，要溫和祛濕的花茶！",
+  problem:"我想認識嶺南人夏天常飲、用花煲、味道溫和的涼茶。我怕苦！",
+  choices:["five-flower","twenty-four","jigucao-tea"],hint:"阿晴想認識用花、味道溫和的茶，唔係最苦嗰款。",
   recipe:["honeysuckle","chrysanthemum","kapok","pueraria","sophora"],water:"high",heat:"mid",
-  learn:"五花茶用花朵，味道溫和。<br>嶺南天氣炎熱潮濕，先會諗起煲涼茶。<br>花怕大火，香氣會走。",
+  learn:"五花茶用花朵，味道溫和。<br>嶺南天氣炎熱潮濕，人們先慢慢養成飲涼茶的習慣。<br>花怕大火，香氣會走。唔同店舖配方可以唔同。",
   nudge:"想想五花茶用咩材料，同阿晴點解唔揀最苦嗰款。",
-  quiz:[{q:"五花茶同廿四味，邊句先啱？",o:["五花茶用花，味道溫和；廿四味又苦又濃","五花茶藥材更多，所以更苦","兩個都係花茶，只係份量唔同"],a:0,e:"五花茶用金銀花、菊花、木棉花、槐花同葛花，所以香，又冇廿四味咁苦。"},
-        {q:"阿晴怕苦，又覺得身體好濕，點解揀五花茶？",o:["廿四味更清甜，適合怕苦的人","五花茶溫和，適合祛濕","三冬茶先係用嚟祛濕的花茶"],a:1,e:"嶺南炎熱潮濕。五花茶溫和祛濕，廿四味對怕苦的人太苦。"}],
-  card:{t:"五花茶的傳說",x:"相傳五嶺山下大水之後好多人唔舒服，老婆婆摘咗路邊五種花熬水。五花係金銀花、菊花、木棉花、槐花同葛花。"},
-  thanks:"花香好清新，一啲都唔苦！我精神返晒！"},
+  quiz:[{q:"五花茶同廿四味，邊句先啱？",o:["五花茶用花，味道溫和；廿四味又苦又濃","五花茶藥材更多，所以更苦","兩個都係花茶，只係份量唔同"],a:0,e:"呢關五花茶用金銀花、菊花、木棉花、槐花同葛花，所以香，又冇廿四味咁苦。唔同店舖配方可以唔同。"},
+        {q:"阿晴怕苦，又想認識嶺南的花茶，點解唔揀廿四味？",o:["廿四味更清甜","五花茶用花，味道溫和","三冬茶先係花茶"],a:1,e:"呢關五花茶用金銀花、菊花、木棉花、槐花同葛花。坊間配方可以唔同。呢個係文化同材料配對，唔係醫病。"}],
+  card:{t:"嶺南人的生活智慧",x:"香港位於嶺南地區，夏季炎熱潮濕，人們逐漸形成飲涼茶的習慣。五花茶是常見的傳統涼茶，不同店舖有不同的配方，反映民間飲食文化的多樣性。"},
+  thanks:"花香好清新，一啲都唔苦！我記住嶺南人會飲花茶。"},
  {id:"cold-tea",npc:{name:"明哥",role:"1960年代工廠工人",look:"factory"},
-  problem:"工廠又焗又多棉絮，我喉嚨痛、頭又痛。但聽日仲要開工，唔敢請假。六十年代請假會少人工。",
-  choices:["cold-tea","sugarcane-root","old-hk"],hint:"明哥「喉嚨痛、頭痛」，要清清涼涼舒喉的茶！",
+  problem:"我想搵一款名叫感冒茶、用薄荷同金銀花的涼茶。故事：六十年代有工廠工人擔心請假會影響收入，先去涼茶舖。唔係話人人請假都一定扣人工。",
+  choices:["cold-tea","sugarcane-root","old-hk"],hint:"睇茶名同材料：薄荷、金銀花。呢個唔係醫病。",
   recipe:["honeysuckle","chrysanthemum","mint","licorice"],water:"mid",heat:"mid",
-  learn:"喉嚨痛可以揀有薄荷、金銀花的茶。<br>但涼茶唔可以代替睇醫生。<br>六十年代請假會少咗人工。",
-  teach:"六十年代請假會少咗人工，所以小病都唔敢休息。涼茶可以舒喉，但唔可以代替睇醫生。",
-  nudge:"想想邊款清涼舒喉，同工人點解唔敢請假。",
-  quiz:[{q:"明哥喉嚨痛、頭痛，邊款最對路？",o:["清甜的竹蔗茅根，適合怕苦","人情味的淡茶，適合送街坊","有薄荷、金銀花的感冒茶"],a:2,e:"感冒茶用薄荷同金銀花，清涼舒喉。唔舒服最緊要睇醫生。"},
-        {q:"六十年代好多工人病咗都唔敢請假，主要因為？",o:["請假會少咗人工，生活更難","工時短，請一日都唔影響收入","有病假津貼，請假反而多人工"],a:0,e:"當時工作時間長，小病都去涼茶舖飲一碗，唔敢請假扣人工。"}],
-  card:{t:"工廠年代的涼茶",x:"六十年代工人工作時間長，小病都唔敢請假，就去涼茶舖飲一碗。東華三院這些機構亦會贈醫施藥。<br>遊戲簡化，唔係完整藥方。"},
-  thanks:"喉嚨舒服好多！聽日開工都有力，多謝你！"},
+  learn:"感冒茶係茶名，材料有薄荷、金銀花。<br>遊戲唔係醫病，唔舒服要告訴家長或老師。<br>六十年代有工人擔心請假影響收入。唔可以概括成一定扣人工。",
+  teach:"有工人擔心請假影響收入，先去涼茶舖。呢個係故事，唔係人人都一定扣人工。遊戲唔係醫病。",
+  nudge:"想想邊款茶名叫感冒茶，又有薄荷同金銀花。",
+  quiz:[{q:"明哥想搵用薄荷、金銀花的茶，邊款先啱？",o:["清甜的竹蔗茅根","人情味的淡茶","名叫感冒茶、有薄荷同金銀花"],a:2,e:"依茶名同材料揀感冒茶。遊戲唔係醫病。唔舒服要告訴家長或老師。"},
+        {q:"六十年代工廠工人的故事，邊句先啱？",o:["有人擔心請假影響收入，先去涼茶舖；唔係人人都一定扣人工","工時短，請一日都唔影響收入","有病假津貼，請假反而多人工"],a:0,e:"呢個係故事，用來認識涼茶舖。唔可以寫成請假必然扣薪。"}],
+  card:{t:"工廠年代的涼茶",x:"故事：六十年代有工人工作時間長，擔心請假影響收入，先去涼茶舖。東華三院這些機構亦會贈醫施藥。唔可以概括成所有工人請假都扣人工。<br>遊戲材料唔係藥方。"},
+  thanks:"我記住薄荷同金銀花喇，多謝你！"},
  {id:"jigucao-tea",npc:{name:"美姨",role:"愛食火鍋的街坊",look:"auntie"},
-  problem:"我連續幾晚食火鍋同炸雞，而家口乾、好攰，個肚都唔多舒服……",
-  choices:["jigucao-tea","five-flower","three-winter"],hint:"美姨係「食得太油膩」，要日常祛濕調理的茶！",
+  problem:"我連食幾晚火鍋同炸雞，想認識一款名叫雞骨草的日常涼茶。唔好當越苦越好。",
+  choices:["jigucao-tea","five-flower","three-winter"],hint:"美姨想認識雞骨草茶，睇茶名，唔係醫病。",
   recipe:["jigucao","selfheal","rocksugar"],water:"mid",heat:"low",
-  learn:"食得多煎炸，唔代表要飲最苦的茶。<br>雞骨草茶係日常祛濕。<br>身體唔舒服，涼茶代替唔到醫生。",
-  nudge:"想想係咪越苦越好，同美姨同阿晴的需要有咩分別。",
-  quiz:[{q:"飲涼茶，邊個講法先啱？",o:["涼茶要雪凍飲先叫涼茶","飲完就唔使睇醫生","要睇身體狀況，唔係越苦越好"],a:2,e:"涼茶唔使雪凍，亦代替唔到醫生。要睇身體狀況，唔係越苦越好。"},
-        {q:"美姨同阿晴都想祛濕。美姨食得多火鍋炸雞，點解更啱雞骨草茶？",o:["佢要日常調理，五花茶就溫和啲","佢最怕苦，要最甜的竹蔗茅根","佢喺碼頭搬貨，要最苦的廿四味"],a:0,e:"煎炸容易令人覺得熱氣。雞骨草茶係日常祛濕，仍然唔係越苦越好。"}],
-  card:{t:"食得健康最重要",x:"香港濕熱，再加上煎炸食物，就容易覺得熱氣。雞骨草茶只係日常調理，代替唔到睇醫生。"},
-  thanks:"舒服返好多！我以後要少食炸雞，多食菜！"},
+  learn:"雞骨草茶係日常涼茶的名字。<br>遊戲唔係醫病，亦唔係越苦越好。<br>身體唔舒服要告訴家長或老師。",
+  nudge:"想想茶名係咪雞骨草，同越苦係咪越好。",
+  quiz:[{q:"遊戲點樣介紹涼茶先啱？",o:["涼茶要雪凍飲先叫涼茶","飲完就唔使告訴大人","睇茶名同材料，唔係越苦越好，亦唔係醫病"],a:2,e:"涼茶唔使雪凍。遊戲係文化同材料，唔係醫病。唔舒服要告訴家長或老師。"},
+        {q:"美姨想認識雞骨草茶。點解呢關唔揀五花茶？",o:["呢關線索係雞骨草這個茶名，五花茶係花茶","佢最怕苦，要最甜的竹蔗茅根","佢喺碼頭搬貨，要最苦的廿四味"],a:0,e:"依茶名配對。五花茶用花。遊戲唔係醫病，亦唔係越苦越好。"}],
+  card:{t:"食得健康最重要",x:"香港濕熱，煎炸食物係飲食文化的一部分。雞骨草茶喺遊戲入面係日常涼茶的名字，唔係藥方，亦唔可以代替告訴大人或睇醫護。"},
+  thanks:"我記住雞骨草這個茶名喇！我要少食炸雞，多食菜！"},
  {id:"twenty-four",pick:true,npc:{name:"強叔",role:"1950年代碼頭工人",look:"docker"},
-  problem:"我喺碼頭搬貨，日日曬太陽、成身汗。苦啲唔緊要，最緊要夠力！",
-  choices:["twenty-four","sugarcane-root","five-flower"],hint:"強叔話「苦啲唔緊要」，要藥材好多、好濃的茶！",
+  problem:"我喺碼頭搬貨，想認識藥材多、味道濃的茶。苦啲我都接受。記住：「廿四」唔係一定剛好24種。",
+  choices:["twenty-four","sugarcane-root","five-flower"],hint:"強叔想要藥材多、味道濃的茶，唔係清甜嗰款。",
   recipe:["herbBundle","selfheal","jigucao","rocksugar"],water:"high",heat:"low",
-  learn:"「廿四」即係藥材好多，唔係一定剛好24種。<br>碼頭工人日頭做重活，先常飲這碗苦茶。<br>藥材多就要細火慢熬。",
-  nudge:"想想「廿四」係咪一定剛好一個數目，同強叔要清甜定夠力。",
-  quiz:[{q:"「廿四味」的「廿四」係咩意思？",o:["藥材好多，唔一定剛好24種","藥方規定一定要剛好24種","廿四味即係二十四種花，所以香"],a:0,e:"「廿四」係概數，意思係藥材多、味道濃。"},
-        {q:"強叔話苦啲唔緊要。點解唔好揀竹蔗茅根？",o:["竹蔗茅根更苦，唔適合碼頭工人","佢要夠力的濃茶，竹蔗茅根太清甜","碼頭工人只飲花茶，因為花茶更濃"],a:1,e:"以前碼頭工人日頭搬貨，常飲廿四味。老一輩話「食得苦，先得福」。"}],
-  card:{t:"食得苦，先得福",x:"廿四味係最苦的涼茶之一。以前碼頭工人日頭搬貨，常飲這碗苦茶。老一輩話：「食得苦，先得福」。<br>遊戲簡化，唔係完整藥方。"},
-  thanks:"夠苦！夠力！下晝搬貨都唔怕，多謝師傅！"},
+  learn:"「廿四」即係藥材好多，唔係一定剛好24種。<br>碼頭工人飲廿四味係故事，唔可以話人人都靠佢補充體力。<br>藥材多就要細火慢熬。",
+  nudge:"想想「廿四」係咪一定剛好一個數目。",
+  quiz:[{q:"「廿四味」的「廿四」係咩意思？",o:["藥材好多，唔一定剛好24種","藥方規定一定要剛好24種","廿四味即係二十四種花，所以香"],a:0,e:"「廿四」係概數，意思係藥材多、味道濃。配方亦不統一。"},
+        {q:"強叔話苦啲唔緊要。點解呢關唔好揀竹蔗茅根？",o:["竹蔗茅根更苦","呢關線索係藥材多、味道濃，竹蔗茅根太清甜","碼頭工人只飲花茶"],a:1,e:"依材料線索揀廿四味。碼頭情節係故事，唔係話所有工人都靠佢補充體力。"}],
+  card:{t:"食得苦，先得福",x:"廿四味係味道濃的涼茶之一，「廿四」唔一定剛好24種，配方亦不統一。碼頭工人常飲這碗苦茶係故事，老一輩有話「食得苦，先得福」。唔可以當成補充體力的史實。<br>遊戲材料唔係藥方。"},
+  thanks:"藥材真多！我記住廿四唔係一定剛好24種。"},
  {id:"three-winter",npc:{name:"俊彥",role:"科學學會學生",look:"science"},
-  problem:"我係科學學會會員，想知傳統涼茶同科學研究有咩關係？我喉嚨都有啲痛……",
-  choices:["three-winter","twenty-four","old-hk"],hint:"俊彥鍾意「科學研究」，有一款茶係科學家研究出來的！",
-  recipe:["honeysuckle","selfheal","licorice"],water:"mid",heat:"mid",
-  learn:"三冬茶同植物學家胡秀英教授有關。<br>傳統經驗可以同科學一齊研究。<br>有花朵的茶要用中火，唔好煲焦。",
-  teach:"植物學家胡秀英教授研究香港本土植物，研製出三冬茶。傳統經驗可以同科學一齊研究。",
-  nudge:"想想胡教授研究啲咩，同傳統可唔可以同科學一齊睇。",
-  quiz:[{q:"胡秀英教授主要研究啲咩？",o:["香港的天氣同氣候","香港本土植物","涼茶舖的歷史同建築"],a:1,e:"胡秀英教授係植物學家，研究香港本土植物，研製出三冬茶。"},
-        {q:"三冬茶的故事最想講咩？",o:["傳說講過就一定真，科學只係事後補口","傳統同科學要分開，唔可以一齊研究","傳統經驗可以同科學一齊研究"],a:2,e:"傳統知識加上科學研究，先會變成更清楚的知識。"}],
-  card:{t:"科學家與涼茶",x:"植物學家胡秀英教授細個時病重，靠草藥救返。長大後研究香港本土植物，研製出三冬茶。<br>遊戲簡化，唔係完整藥方。"},
+  problem:"我係科學學會會員，想知三冬茶的「三冬」係咩，同1999年中文大學邊位學者一齊研究。",
+  choices:["three-winter","twenty-four","old-hk"],hint:"俊彥問「三冬」同科學研究，唔係最苦或者淡茶。",
+  recipe:["gangmei","jiubiying","kuding"],water:"high",heat:"low",
+  learn:"「三冬」係三種冬青科植物：崗梅根、救必應、苦丁茶。<br>研究想法來自植物學家胡秀英教授。1999年江潤祥教授同關海山教授主持中大團隊研究。<br>遊戲只係辨認材料，唔係完整藥方，亦唔好自己煎服。",
+  teach:"1999年，植物學家胡秀英教授提出研究想法。中醫學院江潤祥教授同生物系關海山教授主持香港中文大學團隊，用三種冬青科植物做主要材料。遊戲只係辨認材料。",
+  nudge:"想想「三冬」係三種冬青科植物，定係冬天的三個月。",
+  quiz:[{q:"1999年三冬茶研究，邊位係植物學家？",o:["只研究天氣的人","胡秀英教授；江潤祥教授同關海山教授主持團隊","只研究涼茶舖建築的人"],a:1,e:"胡秀英教授係植物學家，研究想法來自佢。江潤祥教授同關海山教授主持中大團隊。遊戲材料唔係藥方。"},
+        {q:"三冬茶的「三冬」與甚麼有關？",o:["冬天的三個月份","三種冬青科植物","三種冬天盛開的花"],a:1,e:"「三冬」係崗梅根（梅葉冬青）、救必應（鐵冬青）同苦丁茶（大葉冬青）。遊戲只係辨認材料，唔好自己煎服。"}],
+  card:{t:"科學家與涼茶",x:"1999年，植物學家胡秀英教授參與香港中文大學的三冬茶研究計劃，研究想法來自佢。中醫學院創院院長江潤祥教授同生物系關海山教授主持研究。團隊以三種冬青科植物為主要材料，將傳統草藥知識同現代科學結合，亦重視保護自然環境。遊戲只係辨認材料，並非可供自行煎服的完整配方。"},
   thanks:"原來傳統同科學可以合作！我要返去同學會分享！"},
  {id:"old-hk",npc:{name:"華叔",role:"舊香港涼茶舖師傅",look:"master"},
-  problem:"就收舖喇，門口有個生病又冇錢的小朋友……我哋煲碗淡茶送俾佢！今年1963年制水，四日先供水一次，要慳水呀！",
-  choices:["old-hk","twenty-four","three-winter"],hint:"華叔想送一碗「淡茶」，充滿人情味的那一款！",
+  problem:"故事：1963年制水，舖頭想煲一碗簡單的茶。送茶情節係虛構。史實係1963年6月1日起，大約每四日供水四小時。水量少唔等於茶一定更淡。",
+  choices:["old-hk","twenty-four","three-winter"],hint:"華叔這個故事要一碗簡單的淡茶。情節係虛構。",
   recipe:["licorice","rocksugar","chrysanthemum"],water:"low",heat:"low",
-  learn:"淡茶用甘草、冰糖、菊花，清淡少水。<br>1963年制水，四日先供水一次。<br>涼茶舖係街坊互相幫忙的地方。",
-  teach:"1963年制水，四日先供水一次，所以淡茶要慳水。涼茶舖係街坊互相幫忙的地方。",
-  nudge:"想想涼茶舖係咪只賣茶，同制水的時候要唔要慳水。",
-  quiz:[{q:"以前的涼茶舖，除咗賣茶，仲係咩地方？",o:["只負責賣茶，街坊唔會喺度傾偈","街坊傾偈、互相幫忙的地方","主要係醫生駐診的診所"],a:1,e:"涼茶舖係街坊傾偈、互相照顧的地方。"},
-        {q:"1963年制水，同華叔煲「淡茶」有咩關係？",o:["四日先供水一次，所以要慳水","制水只係限制泳灘，屋企用水冇影響","水供應充足，淡茶只係因為味道淡"],a:0,e:"當時四日先供水一次，大家排隊儲水。師傅仍然煲碗淡茶送人。2006年，涼茶列入國家級非物質文化遺產。"}],
-  card:{t:"涼茶舖的人情味",x:"五六十年代，涼茶師傅會送淡茶俾有需要的人。2006年，涼茶列入國家級非物質文化遺產。<br>遊戲簡化，唔係完整藥方。"},
+  learn:"淡茶用甘草、冰糖、菊花，係遊戲配方。<br>1963年6月1日起，大約每四日供水四小時。<br>送茶故事係虛構。水量少唔等於濃度低。",
+  teach:"1963年6月1日起大約每四日供水四小時。送茶同淡茶配方係遊戲虛構，水量少唔等於茶更淡。涼茶舖亦係街坊傾偈的地方。",
+  nudge:"想想制水的史實，同送茶故事係咪虛構。",
+  quiz:[{q:"以前的涼茶舖，除咗賣茶，仲係咩地方？",o:["只負責賣茶，街坊唔會喺度傾偈","街坊傾偈、互相幫忙的地方","主要係醫生駐診的診所"],a:1,e:"涼茶舖係街坊傾偈、互相照顧的地方。遊戲唔係醫病。"},
+        {q:"1963年制水，邊句先啱？",o:["6月1日起大約每四日供水四小時；送茶故事係虛構","制水只係限制泳灘，屋企用水冇影響","水供應充足，淡茶只係因為味道淡"],a:0,e:"水務史實係限時供水。遊戲的淡茶配方同送茶情節係虛構。水量少唔等於濃度低。2006年，「涼茶」列入第一批國家級非物質文化遺產名錄。"}],
+  card:{t:"涼茶舖的人情味",x:"2006年，「涼茶」列入第一批國家級非物質文化遺產名錄。1963年6月1日起大約每四日供水四小時。送淡茶係遊戲虛構情節。水量少唔等於茶更淡。<br>遊戲材料唔係藥方。"},
   thanks:"你真係有心的小師傅！涼茶的人情味，就靠你哋傳落去！"}
 ];
 
@@ -528,6 +539,18 @@ function drawHerb(c,id,x,y,r){
       c.beginPath(); c.arc(x,y,r*0.72,0,Math.PI*2); c.fillStyle="#f6d77d"; c.fill();
       c.strokeStyle="rgba(155,90,46,.55)"; c.lineWidth=r*0.04; for(let i=0;i<12;i++){ const a=i*Math.PI/6; c.beginPath(); c.moveTo(x+Math.cos(a)*r*0.15,y+Math.sin(a)*r*0.15); c.lineTo(x+Math.cos(a)*r*0.68,y+Math.sin(a)*r*0.68); c.stroke(); }
       c.beginPath(); c.arc(x,y,r*0.42,0,Math.PI*2); c.stroke(); face(c,x,y,r*0.38); break;
+    case "gangmei":
+      for(let i=-1;i<=1;i++) stick(c,x+i*r*0.28,y+r*0.85,x+i*r*0.12,y-r*0.85,r*0.22,"#e6d3b0",3);
+      c.beginPath(); c.moveTo(x-r*0.7,y); c.lineTo(x+r*0.7,y); c.lineWidth=r*0.16; c.strokeStyle="#e2513b"; c.stroke();
+      face(c,x,y-r*0.15,r*0.32); break;
+    case "jiubiying":
+      c.beginPath(); c.moveTo(x-r*0.85,y+r*0.35); c.quadraticCurveTo(x,y-r*0.95,x+r*0.9,y-r*0.15); c.quadraticCurveTo(x+r*0.4,y+r*0.15,x+r*0.55,y+r*0.55); c.quadraticCurveTo(x,y+r*0.15,x-r*0.7,y+r*0.7); c.closePath();
+      c.fillStyle="#6b6560"; c.fill(); outline(c,r*0.08);
+      c.beginPath(); c.moveTo(x-r*0.55,y+r*0.42); c.quadraticCurveTo(x,y-r*0.15,x+r*0.7,y+r*0.05); c.quadraticCurveTo(x+r*0.2,y+r*0.35,x+r*0.35,y+r*0.5); c.quadraticCurveTo(x-r*0.1,y+r*0.55,x-r*0.45,y+r*0.62); c.closePath();
+      c.fillStyle="#d6452a"; c.fill(); outline(c,r*0.06); face(c,x,y+r*0.15,r*0.28); break;
+    case "kuding":
+      leaf(c,x-r*0.35,y+r*0.15,r*0.85,-0.6,"#2f7a3e"); leaf(c,x+r*0.35,y+r*0.2,r*0.8,0.5,"#246b34"); leaf(c,x,y-r*0.25,r*0.95,-0.05,"#3d8f4a");
+      face(c,x,y+r*0.05,r*0.3); break;
     case "rocksugar":
       c.beginPath(); c.moveTo(x-r*0.7,y-r*0.3); c.lineTo(x-r*0.1,y-r*0.8); c.lineTo(x+r*0.75,y-r*0.45); c.lineTo(x+r*0.7,y+r*0.5); c.lineTo(x,y+r*0.85); c.lineTo(x-r*0.75,y+r*0.45); c.closePath();
       c.fillStyle="#e9f7ff"; c.fill(); outline(c,r*0.08); c.beginPath(); c.moveTo(x-r*0.45,y-r*0.35); c.lineTo(x-r*0.1,y-r*0.6); c.lineWidth=r*0.1; c.strokeStyle="#fff"; c.stroke();
@@ -715,27 +738,138 @@ function drawBigPot(c,cx,base,w,frac,col,lid,t,mood){
    4. 存檔、HUD、共用
    ========================================================= */
 const SAVE_KEY="hkTeaMaster_v2";
-let save={stars:{},cards:[]}; try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(s&&s.stars) save=s; }catch(e){}
-const persist=()=>{ try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){} updateHud(); };
+const SAVE_VER=2;
+const DISCLAIMER="本遊戲介紹香港歷史及涼茶文化，材料及操作為遊戲化設計，並非真實藥方或醫療建議。身體不適應告知家長或老師，尋求醫護人員協助。";
+function blankSave(){ return {v:SAVE_VER,stars:{},cards:[],herbs:[],run:{},best:{},name:"",rushBest:0}; }
+function validLevel(id){ return LEVELS.some(l=>l.id===id); }
+function sanitizeRun(raw){
+  const out={};
+  if(!raw||typeof raw!=="object") return out;
+  Object.keys(raw).forEach(id=>{
+    if(!validLevel(id)) return;
+    const r=raw[id];
+    if(!r||typeof r!=="object") return;
+    const hearts=[0,1,2,3].includes(r.hearts)?r.hearts:3;
+    const fire=typeof r.fire==="number"&&isFinite(r.fire)?Math.max(0,Math.min(1,r.fire)):0;
+    const stars=[1,2,3].includes(r.stars)?r.stars:0;
+    out[id]={hearts,fire,tea:r.tea?1:0,stars};
+  });
+  return out;
+}
+function loadSave(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+    if(!s||typeof s!=="object") return blankSave();
+    const out=blankSave();
+    if(s.stars&&typeof s.stars==="object"){
+      Object.keys(s.stars).forEach(id=>{ const n=+s.stars[id]; if(validLevel(id)&&(n===1||n===2||n===3)) out.stars[id]=n; });
+    }
+    if(Array.isArray(s.cards)) out.cards=[...new Set(s.cards.filter(validLevel))];
+    if(Array.isArray(s.herbs)) out.herbs=[...new Set(s.herbs.filter(id=>HERBS[id]))];
+    out.run=sanitizeRun(s.run);
+    out.best=sanitizeRun(s.best);
+    Object.keys(out.stars).forEach(id=>{ if(!out.best[id]) out.best[id]=seedFromStars(out.stars[id]); });
+    if(typeof s.name==="string") out.name=s.name.replace(/[\u0000-\u001f]/g,"").slice(0,12);
+    if(typeof s.rushBest==="number"&&isFinite(s.rushBest)&&s.rushBest>=0) out.rushBest=Math.min(9999,Math.floor(s.rushBest));
+    return out;
+  }catch(e){ return blankSave(); }
+}
+function seedFromStars(stars){
+  if(stars>=3) return {hearts:3,fire:0.8,tea:0,stars:3};
+  if(stars===2) return {hearts:2,fire:0.5,tea:0,stars:2};
+  return {hearts:1,fire:0.2,tea:0,stars:1};
+}
+let save=loadSave();
+const persist=()=>{ try{ save.v=SAVE_VER; localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} updateHud(); };
 const $=(s,r=document)=>r.querySelector(s);
 const screenEl=$("#screen");
-function updateHud(){ $("#starNum").textContent=Object.values(save.stars).reduce((a,b)=>a+b,0)+"/"+LEVELS.length*3; }
-function starTotal(){ return Object.values(save.stars).reduce((a,b)=>a+(b||0),0); }
+function updateHud(){ $("#starNum").textContent=Object.values(save.stars).reduce((a,b)=>a+(+b||0),0)+"/"+LEVELS.length*3; }
+function starTotal(){ return Object.values(save.stars).reduce((a,b)=>a+(+b||0),0); }
 function rankName(){ const n=starTotal(); if(n>=18) return "街坊大掌櫃"; if(n>=13) return "涼茶小師傅"; if(n>=8) return "睇火能手"; if(n>=4) return "執藥小幫手"; return "茶檔學徒"; }
 function teachBox(l){ return l.teach?`<div class="explain">街坊話你知：${l.teach}</div>`:""; }
-let G={idx:0,freePlay:false,catchHearts:3,waterOK:true,fireEff:0,quizOK:0,fails:0};
-let raf=null, cleanup=null;
-function stopAll(){ if(raf) cancelAnimationFrame(raf); raf=null; if(cleanup){ cleanup(); cleanup=null; } Snd.stopPour(); Snd.stopFire(); }
+let G={idx:0,freePlay:false,catchHearts:3,fireEff:0,quizOK:0,fails:0};
+let raf=null, cleanup=null, levelCtrl=null, levelToken=0;
+const jobs=[];
+let jobFreeze=0;
+function stopAll(){
+  levelToken++;
+  jobFreeze=0;
+  if(raf) cancelAnimationFrame(raf); raf=null;
+  if(cleanup){ cleanup(); cleanup=null; }
+  jobs.splice(0).forEach(job=>clearTimeout(job.id));
+  levelCtrl=null;
+  Snd.stopPour(); Snd.stopFire();
+}
+function armJob(job){
+  if(jobFreeze>0||job.token!==levelToken){ job.armed=false; return; }
+  job.armed=true;
+  job.t0=performance.now();
+  job.id=setTimeout(()=>{
+    const i=jobs.indexOf(job); if(i>=0) jobs.splice(i,1);
+    if(job.token!==levelToken) return;
+    job.fn();
+  }, Math.max(0, job.left));
+}
+function later(ms,fn){
+  const job={token:levelToken, left:ms, fn, id:0, t0:0, armed:false};
+  jobs.push(job);
+  armJob(job);
+}
+function freezeJobs(){
+  if(jobFreeze++>0) return;
+  const now=performance.now();
+  jobs.forEach(job=>{
+    if(!job.armed) return;
+    job.left-=now-job.t0;
+    job.armed=false;
+    clearTimeout(job.id);
+  });
+}
+function thawJobs(){
+  if(jobFreeze===0) return;
+  jobFreeze--;
+  if(jobFreeze>0) return;
+  jobs.slice().forEach(armJob);
+}
+function setLevelCtrl(ctrl){
+  ctrl.reasons=new Set();
+  ctrl.hold=(reason)=>{
+    if(ctrl.reasons.has(reason)) return;
+    const first=!ctrl.reasons.size;
+    ctrl.reasons.add(reason);
+    if(first) ctrl.pause();
+  };
+  ctrl.release=(reason)=>{
+    if(!ctrl.reasons.delete(reason)) return;
+    if(!ctrl.reasons.size) ctrl.resume();
+  };
+  levelCtrl=ctrl;
+  if(document.hidden) ctrl.hold("hidden");
+}
 function go(fn){ stopAll(); Snd.whoosh(); fn(); }
 const LV=()=>LEVELS[G.idx];
 const starsHTML=(n)=>[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("");
 function coach(text){ return `<div class="coach"><img src="${avatarURL("teacher")}" alt=""><span>${text}</span></div>`; }
-function toast(msg){ const t=document.createElement("div"); t.className="toast pop"; t.textContent=msg; screenEl.appendChild(t); setTimeout(()=>t.remove(),1400); }
+function toast(msg){ const t=document.createElement("div"); t.className="toast pop"; t.textContent=msg; screenEl.appendChild(t); setTimeout(()=>{ t.remove(); },1400); }
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(1,r.width*d); cv.height=Math.max(1,r.height*d); const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); return {c,W:r.width,H:r.height}; }
+function showResumeBanner(){
+  if(!levelCtrl||document.getElementById("visPause")) return;
+  const o=document.createElement("div"); o.className="overlay"; o.id="visPause";
+  o.innerHTML=`<div class="card pop"><h2>暫停咗</h2><p>你返嚟喇。時間同火候冇繼續行。</p><button class="btn block" id="visGo">繼續</button></div>`;
+  screenEl.appendChild(o);
+  $("#visGo").onclick=()=>{ Snd.tap(); o.remove(); Snd.resume(); if(levelCtrl) levelCtrl.release("hidden"); };
+}
 
 /* =========================================================
    5. 畫面：首頁 / 地圖
    ========================================================= */
+function askSwap(){
+  const o=document.createElement("div"); o.className="overlay";
+  o.innerHTML=`<div class="card pop"><h2>換一位玩家？</h2><p>只會清證書上的名字。星星、閃卡同圖鑑會留低。</p><button class="btn block" id="yes">清除名字</button><button class="btn white block" id="no" style="margin-top:8px">取消</button></div>`;
+  screenEl.appendChild(o);
+  $("#no").onclick=()=>{ Snd.tap(); o.remove(); };
+  $("#yes").onclick=()=>{ Snd.tap(); save.name=""; persist(); o.remove(); toast("已清除名字，進度仍然留低"); };
+}
 function askRestart(){
   const n=Object.values(save.stars).reduce((a,b)=>a+(b||0),0);
   const o=document.createElement("div"); o.className="overlay";
@@ -744,7 +878,7 @@ function askRestart(){
   $("#no").onclick=()=>{ Snd.tap(); o.remove(); };
   $("#yes").onclick=()=>{
     Snd.tap();
-    save={stars:{},cards:[],herbs:[],run:{},name:"",rushBest:0};
+    save=blankSave();
     G.idx=0; G.fails=0; G.freePlay=false; G.quizOK=0; G.teaWrong=0;
     persist(); o.remove(); go(showTitle);
   };
@@ -758,6 +892,7 @@ function showTitle(){
     <button class="btn white small" id="album">文化圖鑑 (${save.cards.length}/7)</button>
     <button class="btn white small" id="restart">重新開始</button>
     <div class="tip">開啟聲音，一邊聽古箏音樂一邊煲茶！</div>
+    <p class="tip">${DISCLAIMER}</p>
   </div></div>`;
   $("#play").onclick=()=>{ Snd.init(); Snd.tap(); go(showMap); };
   $("#album").onclick=()=>{ Snd.init(); Snd.tap(); go(()=>showAlbum("cards")); };
@@ -767,28 +902,30 @@ function unlocked(i){ return G.freePlay||i===0||!!save.stars[LEVELS[i-1].id]; }
 function showMap(){
   Snd.music("shop");
   screenEl.innerHTML=`<div class="scroll">
-    <div class="map-head"><h2>邊位街坊要幫手？</h2><label class="toggle"><input type="checkbox" id="free" ${G.freePlay?"checked":""}>老師模式</label></div>
+    <div class="map-head"><h2>邊位街坊要幫手？</h2><label class="toggle"><input type="checkbox" id="free" ${G.freePlay?"checked":""}>自由選關</label></div>
     <div class="explain">而家稱號：${rankName()}　★ ${starTotal()}/${LEVELS.length*3}</div>
     <div class="lv-grid">${LEVELS.map((l,i)=>{ const st=save.stars[l.id]||0, ok=unlocked(i); return `
-      <button class="lv ${st?"done":""} ${ok?"":"lock"}" data-i="${i}">
+      <button class="lv ${st?"done":""} ${ok?"":"lock"}" data-i="${i}" ${ok?"":"aria-disabled=\"true\""}>
         <span class="no">${i+1}</span><img src="${avatarURL(l.npc.look)}" alt="${l.npc.name}">
-        <b>${l.npc.name}</b><small>${l.npc.role}</small>${l.pick?`<span class="rec">課堂精選</span>`:""}<div class="stars">${starsHTML(st)}</div>
+        <b>${l.npc.name}</b><small>${l.npc.role}</small>${l.pick?`<span class="rec">課堂精選</span>`:""}${ok?"":`<small class="lock-note">🔒 先完成上一關</small>`}<div class="stars">${starsHTML(st)}</div>
       </button>`; }).join("")}</div>
-    ${coach("課堂時間緊，可以先玩有「課堂精選」的三關。學生自己玩，請關住老師模式。")}
+    ${coach("課堂時間緊，可以先玩有「課堂精選」的三關。學生自己玩，請關住自由選關。")}
     <div class="row" style="margin-top:12px">
       <button class="btn white small" id="cert">課堂證書</button>
       <button class="btn gold small" id="rush">繁忙茶檔</button>
+      <button class="btn white small" id="swap">換一位玩家</button>
       <button class="btn white small" id="reset">重新開始</button>
     </div>
     ${LEVELS.some(l=>save.stars[l.id])?`<div class="row" style="margin-top:10px">${LEVELS.map((l,i)=>save.stars[l.id]?`<button class="btn white small rq" data-i="${i}">${l.npc.name}問答</button>`:"").join("")}</div>`:""}
   </div>`;
   $("#free").onchange=(e)=>{ Snd.tap(); G.freePlay=e.target.checked; showMap(); };
   $("#reset").onclick=()=>{ Snd.tap(); askRestart(); };
+  $("#swap").onclick=()=>{ Snd.tap(); askSwap(); };
   $("#cert").onclick=()=>{ Snd.tap(); go(showCert); };
   $("#rush").onclick=()=>{ Snd.tap(); go(showRush); };
   screenEl.querySelectorAll(".rq").forEach(b=>b.onclick=()=>{
     Snd.tap(); const i=+b.dataset.i; G.idx=i;
-    const r=(save.run||{})[LEVELS[i].id]||{};
+    const r=(save.best&&save.best[LEVELS[i].id])||(save.run||{})[LEVELS[i].id]||{};
     G.catchHearts=r.hearts??3; G.fireEff=r.fire??0; G.teaWrong=r.tea?1:0;
     G.quizOK=0; G.qi=0; go(showQuiz);
   });
@@ -808,8 +945,15 @@ function showStory(){
     <div class="tea-row">${picks.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
     <div id="cbox">${coach("留心聽街坊講咩煩惱，再揀最啱的涼茶！")}</div>
   </div>`;
+  let picked=false;
   screenEl.querySelectorAll(".tea").forEach(b=>b.onclick=()=>{
-    if(b.dataset.id===l.id){ Snd.correct(); b.classList.add("pop"); setTimeout(()=>go(showCatch),450); }
+    if(picked) return;
+    if(b.dataset.id===l.id){
+      picked=true;
+      screenEl.querySelectorAll(".tea").forEach(x=>{ x.disabled=true; });
+      Snd.correct(); b.classList.add("pop");
+      later(450,()=>go(showCatch));
+    }
     else { G.teaWrong++; Snd.wrong(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); $("#cbox").innerHTML=coach("唔係呢款喔！提示："+l.hint); }
   });
 }
@@ -837,22 +981,32 @@ function showCatch(){
   const onResize=()=>{ ({c,W,H}=fitCanvas(cv)); }; window.addEventListener("resize",onResize);
   const used=new Set(LEVELS.flatMap(x=>x.recipe));
   const wrong=tutorial?["honeysuckle","chrysanthemum"]:[...used].filter(id=>!l.recipe.includes(id)&&HERBS[id]&&id!=="water"&&id!=="pot");
-  const ease=Math.pow(0.85,G.fails)*(tutorial?0.68:many?0.72:1);
-  const S={phase:"intro",px:W/2,tx:W/2,items:[],parts:[],texts:[],hearts:3,got:{},combo:0,spawn:0.8,time:CATCH_SEC,count:3.99,lastCount:4,shake:0,mouth:0,t:0,tilt:0,lastMiss:""};
+  const speedMul=Math.pow(0.85,G.fails)*(tutorial?0.68:many?0.72:1);
+  const spawnMul=Math.pow(0.82,Math.min(3,G.fails));
+  const S={phase:"intro",px:W/2,tx:W/2,items:[],parts:[],texts:[],hearts:3,got:{},combo:0,spawn:0.8,time:CATCH_SEC,count:3.99,lastCount:4,shake:0,mouth:0,t:0,tilt:0,lastMiss:"",drag:false};
   l.recipe.forEach(id=>S.got[id]=0);
-  const setX=(e)=>{ const r=cv.getBoundingClientRect(); S.tx=Math.max(30,Math.min(W-30,e.clientX-r.left)); };
-  cv.addEventListener("pointerdown",e=>{ setX(e); try{cv.setPointerCapture(e.pointerId);}catch{} });
-  cv.addEventListener("pointermove",e=>{ if(e.buttons||e.pointerType!=="mouse"||true) setX(e); });
-  const key=(e)=>{ if(S.phase==="pause") return; if(e.key==="ArrowLeft") S.tx=Math.max(30,S.tx-60); if(e.key==="ArrowRight") S.tx=Math.min(W-30,S.tx+60); }; window.addEventListener("keydown",key);
-  cleanup=()=>{ window.removeEventListener("resize",onResize); window.removeEventListener("keydown",key); };
+  let last=performance.now();
+  setLevelCtrl({
+    pause(){ freezeJobs(); if(S.phase==="play"||S.phase==="count"){ S._back=S.phase; S.phase="pause"; } },
+    resume(){ if(S._back){ S.phase=S._back; S._back=null; last=performance.now(); } thawJobs(); }
+  });
+  const setX=(e)=>{ if(S.phase==="pause"||S.phase==="win"||S.phase==="fail"||S.phase==="intro") return; const r=cv.getBoundingClientRect(); S.tx=Math.max(30,Math.min(W-30,e.clientX-r.left)); };
+  cv.addEventListener("pointerdown",e=>{ if(S.phase==="pause"||S.phase==="win"||S.phase==="fail"||S.phase==="intro") return; S.drag=true; setX(e); try{cv.setPointerCapture(e.pointerId);}catch(err){} });
+  cv.addEventListener("pointermove",e=>{ if(!S.drag) return; setX(e); });
+  const endDrag=()=>{ S.drag=false; };
+  cv.addEventListener("pointerup",endDrag);
+  cv.addEventListener("pointercancel",endDrag);
+  cv.addEventListener("lostpointercapture",endDrag);
+  const key=(e)=>{ if(S.phase==="pause"||S.phase==="intro") return; if(e.key==="ArrowLeft") S.tx=Math.max(30,S.tx-60); if(e.key==="ArrowRight") S.tx=Math.min(W-30,S.tx+60); }; window.addEventListener("keydown",key);
+  cleanup=()=>{ window.removeEventListener("resize",onResize); window.removeEventListener("keydown",key); cv.removeEventListener("pointerup",endDrag); cv.removeEventListener("pointercancel",endDrag); };
   $("#start").onclick=()=>{ Snd.tap(); $("#ov").remove(); $("#pause").hidden=false; S.phase="count"; };
   $("#pause").onclick=()=>{
     if(S.phase!=="play"&&S.phase!=="count") return;
-    const back=S.phase; S.phase="pause";
+    const back=S.phase; S.phase="pause"; freezeJobs();
     const o=document.createElement("div"); o.className="overlay"; o.id="pauseOv";
     o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>準備好再繼續。</p><button class="btn block" id="resume">繼續</button><button class="btn white block" id="tomap" style="margin-top:8px">返回地圖</button></div>`;
     screenEl.querySelector(".game").appendChild(o);
-    $("#resume").onclick=()=>{ Snd.tap(); S.phase=back; o.remove(); last=performance.now(); };
+    $("#resume").onclick=()=>{ Snd.tap(); S.phase=back; o.remove(); last=performance.now(); thawJobs(); };
     $("#tomap").onclick=()=>{ Snd.tap(); go(showMap); };
   };
   const done=()=>l.recipe.every(id=>S.got[id]>=need);
@@ -865,24 +1019,25 @@ function showCatch(){
     const x= (W-span)/2 + r + Math.random()*Math.max(8,span-2*r), roll=Math.random();
     const needed=l.recipe.filter(id=>S.got[id]<need);
     let id,kind;
-    const goodCut=tutorial?0.74:0.5, hazCut=tutorial?0.84:0.62;
+    const goodCut=Math.min(0.86,(tutorial?0.74:0.55)+Math.min(3,G.fails)*0.08), hazCut=Math.min(0.94,goodCut+(tutorial?0.1:0.12));
     if(roll<goodCut&&needed.length){ id=needed[Math.random()*needed.length|0]; kind="good"; }
     else if(roll<hazCut){ id=Math.random()<0.5?"bug":"rock"; kind="hazard"; }
     else { id=wrong[Math.random()*wrong.length|0]; kind="bad"; }
-    const sp=H*(0.24+G.idx*0.025)*ease*(0.85+Math.random()*0.3);
+    const sp=H*(0.24+G.idx*0.025)*speedMul*(0.85+Math.random()*0.3);
     S.items.push({id,kind,x,y:-r,r,vy:sp,rot:0,vr:(Math.random()-0.5)*3});
   }
   function finish(win){
     S.phase=win?"win":"fail";
     if(win){ Snd.fanfare(); G.catchHearts=S.hearts; burst(S.px,H*0.8,"#ffc23d",40);
-      setTimeout(()=>{ const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="card pop"><h2>執齊藥材！</h2><p>好眼力！心心剩低 ${"❤".repeat(S.hearts)}<br>下一步：睇火候煲茶！</p><button class="btn block" id="nx">去煲茶 →</button></div>`; screenEl.querySelector(".game").appendChild(o); $("#nx").onclick=()=>{ Snd.tap(); go(showBrew); }; },700);
+      later(700,()=>{ const host=screenEl.querySelector(".game"); if(!host) return; const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="card pop"><h2>執齊藥材！</h2><p>好眼力！心心剩低 ${"❤".repeat(S.hearts)}<br>下一步：睇火候煲茶！</p><button class="btn block" id="nx">去煲茶 →</button></div>`; host.appendChild(o); $("#nx").onclick=()=>{ Snd.tap(); go(showBrew); }; });
     } else { Snd.fail(); G.fails++;
       const miss=l.recipe.filter(id=>S.got[id]<need).map(id=>HERBS[id].name).join("、");
       const why=S.hearts<=0?`接錯「${S.lastMiss||"唔啱的嘢"}」，心心用完。`:`時間到，未接到：${miss}。`;
-      setTimeout(()=>{ const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="card pop"><h2>哎呀！</h2><p>${why}<br>再試一次，今次多 8 秒，跌得慢少少。</p><button class="btn red block" id="rt">再嚟一次！</button></div>`; screenEl.querySelector(".game").appendChild(o); $("#rt").onclick=()=>{ Snd.tap(); go(showCatch); }; },500);
+      const prevBonus=Math.min(24,(G.fails-1)*8), nextBonus=Math.min(24,G.fails*8), added=nextBonus-prevBonus;
+      const extra=added>0?`今次多 ${added} 秒，跌得慢少少，需要的藥材多啲出現。`:`時間已經加到上限。需要的藥材會多啲出現。`;
+      later(500,()=>{ const host=screenEl.querySelector(".game"); if(!host) return; const o=document.createElement("div"); o.className="overlay"; o.innerHTML=`<div class="card pop"><h2>哎呀！</h2><p>${why}<br>${extra}</p><button class="btn red block" id="rt">再嚟一次！</button></div>`; host.appendChild(o); $("#rt").onclick=()=>{ Snd.tap(); go(showCatch); }; });
     }
   }
-  let last=performance.now();
   function frame(now){
     const dt=Math.min(0.033,(now-last)/1000); last=now; S.t+=dt;
     // update
@@ -890,7 +1045,7 @@ function showCatch(){
     if(S.phase==="count"){ S.count-=dt; const n=Math.ceil(S.count); if(n!==S.lastCount){ S.lastCount=n; if(n>0) Snd.beep(); else Snd.go(); } if(S.count<=0) S.phase="play"; }
     if(S.phase==="play"){
       S.time-=dt; S.spawn-=dt;
-      if(S.spawn<=0){ spawn(); S.spawn=Math.max(0.5,(0.95-G.idx*0.05))/ease; }
+      if(S.spawn<=0){ spawn(); S.spawn=Math.max(0.42,(0.95-G.idx*0.05))*spawnMul; }
       const potW=potSize(), potTop=H*0.84-potW*0.4;
       for(let i=S.items.length-1;i>=0;i--){ const it=S.items[i]; it.y+=it.vy*dt; it.rot+=it.vr*dt;
         if(it.y>potTop-it.r*0.4&&it.y<potTop+it.r&&Math.abs(it.x-S.px)<potW*0.55){
@@ -941,7 +1096,6 @@ function showCatch(){
     raf=requestAnimationFrame(frame);
   }
   raf=requestAnimationFrame(frame);
-  window.__test={ winCatch(){ l.recipe.forEach(id=>S.got[id]=need); } };
 }
 
 /* =========================================================
@@ -949,12 +1103,12 @@ function showCatch(){
    ========================================================= */
 const BREW_META={
   "sugarcane-root":{title:"家庭細火關",tip:"練習關：火慢慢跌。撥葵扇，留喺左邊綠色細火。今關未有苦煙同滾瀉。",how:"今關只教一樣：撥葵扇，將黑棒留喺綠色。火太細，茶香升得慢。",zone:[18,48],drift:-5,heat0:16,smoke:false,boil:false,spawn:2.4,hotWhy:"火太猛，甜味會煲走。細火就夠。",coldWhy:"火太細。撥葵扇，推入綠色細火區。"},
-  "five-flower":{title:"花香怕火關",tip:"花茶怕大火，火會自己越燒越猛。要吹氣，將火力壓返落綠色。",how:"火會自己上升。見到苦煙就點走。",big:"今關要吹氣，唔好猛撥扇",zone:[22,50],drift:6,heat0:46,smoke:true,boil:false,spawn:1.9,hotWhy:"火太猛，花香走咗。要吹氣散熱。",coldWhy:"火太細，茶未出味。輕力撥一下葵扇。"},
-  "cold-tea":{title:"工廠穩火關",tip:"薄荷、金銀花要穩火。太猛會焦，太細又冇清涼味。",how:"留喺中間綠色。苦煙要吹，滾瀉要攪。",zone:[34,62],drift:-3,heat0:28,smoke:true,boil:true,spawn:1.85,hotWhy:"火太猛，薄荷香氣走晒。",coldWhy:"火太細，清涼味出唔到。"},
-  "jigucao-tea":{title:"祛濕慢熬關",tip:"雞骨草要慢火。太猛會苦，見到苦煙同滾瀉要快手處理。",how:"綠區偏左，係細火。太猛會苦。",zone:[16,44],drift:-8,heat0:20,smoke:true,boil:true,spawn:1.8,hotWhy:"火太猛，雞骨草會苦。",coldWhy:"火太細，祛濕味未出。"},
+  "five-flower":{title:"花香怕火關",tip:"花茶怕大火，火會自己越燒越猛。要調低火力，將火力壓返落綠色。遊戲模擬。",how:"火會自己上升。見到苦煙就調低火力。",big:"今關要調低火力，唔好猛撥扇",zone:[22,50],drift:6,heat0:46,smoke:true,boil:false,spawn:1.9,hotWhy:"火太猛，花香走咗。要調低火力。",coldWhy:"火太細，茶未出味。輕力撥一下葵扇。"},
+  "cold-tea":{title:"工廠穩火關",tip:"薄荷、金銀花要穩火。太猛會焦，太細又出唔到味。遊戲模擬。",how:"留喺中間綠色。苦煙要調低火力，滾瀉要攪。",zone:[34,62],drift:-3,heat0:28,smoke:true,boil:true,spawn:1.85,hotWhy:"火太猛，薄荷香氣走晒。",coldWhy:"火太細，味道出唔到。"},
+  "jigucao-tea":{title:"慢熬關",tip:"雞骨草要慢火。太猛會苦，見到苦煙同滾瀉要快手處理。遊戲模擬。",how:"綠區偏左，係細火。太猛會苦。",zone:[16,44],drift:-8,heat0:20,smoke:true,boil:true,spawn:1.8,hotWhy:"火太猛，雞骨草會苦。",coldWhy:"火太細，味道未出。"},
   "twenty-four":{title:"碼頭猛火關",tip:"炭火跌得好快，要密密撥葵扇，但綠區仍然係細火，唔好撥過頭。",how:"藥材多，要細火。火跌得快，密密撥，唔好入紅色。",big:"今關要密密撥扇，但唔好入紅色",zone:[16,44],drift:-13,heat0:24,smoke:false,boil:true,spawn:1.35,hotWhy:"撥過頭，變咗猛火。廿四味要慢熬。",coldWhy:"炭火跌得太快。密密撥葵扇。"},
-  "three-winter":{title:"科學穩火關",tip:"有金銀花，要用中火。太細冇味，太猛會焦，數據先準。",how:"中間綠色先算穩火。苦煙同滾瀉都要處理。",zone:[38,66],drift:-4,heat0:30,smoke:true,boil:true,spawn:1.9,hotWhy:"火太猛，花材會焦。",coldWhy:"火太細，味道未穩定。"},
-  "old-hk":{title:"慳水淡茶關",tip:"淡茶唔好大火，亦唔好滾瀉。火跌就輕撥葵扇。",how:"淡茶用細火。差啲滾瀉就要攪拌。",zone:[18,46],drift:-6,heat0:18,smoke:false,boil:true,spawn:2,hotWhy:"淡茶火太猛，唔使咁濃。",coldWhy:"火太細。輕撥葵扇就得。"}
+  "three-winter":{title:"冬青慢熬關",tip:"崗梅根同救必應要細火。太猛會苦焦，太細又出唔到味。遊戲模擬。",how:"綠區偏左，係細火。苦煙要調低火力，滾瀉要攪。",zone:[16,44],drift:-8,heat0:20,smoke:true,boil:true,spawn:1.8,hotWhy:"火太猛，根同樹皮會苦焦。",coldWhy:"火太細，冬青味未出。撥葵扇推入綠色。"},
+  "old-hk":{title:"細火淡茶關",tip:"淡茶唔好大火，亦唔好滾瀉。火跌就輕撥葵扇。水量少唔等於茶更淡。遊戲模擬。",how:"淡茶用細火。差啲滾瀉就要攪拌。",zone:[18,46],drift:-6,heat0:18,smoke:false,boil:true,spawn:2,hotWhy:"淡茶火太猛。",coldWhy:"火太細。輕撥葵扇就得。"}
 };
 function showBrew(){
   const l=LV(); Snd.music("brew");
@@ -976,16 +1130,16 @@ function showBrew(){
       <div class="brew-bar"><i id="bbar"></i></div>
       <div class="brew-stage" id="stage"><canvas id="pcv"></canvas><div id="bubbles"></div></div>
       <div class="heat-labels"><span>❄ 太細火</span><span>✨ 留喺綠區儲 Combo</span><span>過熱焦味 🔥</span></div>
-      <div class="heat-track"><i class="z cold" style="width:${ZONE[0]}%"></i><i class="z gold" style="width:${ZONE[1]-ZONE[0]}%">${ZONE[1]-ZONE[0]>=28?"黃金火候":"綠區"}</i><i class="z hot" style="width:${100-ZONE[1]}%"></i><b id="hknob"></b></div>
+      <div class="heat-track"><i class="z cold" style="width:${ZONE[0]}%"></i><i class="z gold" style="width:${ZONE[1]-ZONE[0]}%">${ZONE[0]}–${ZONE[1]} 模擬</i><i class="z hot" style="width:${100-ZONE[1]}%"></i><b id="hknob"></b></div>
       <div class="brew-acts${tutorial?" one":""}">
         <button id="fan" type="button"><span>🪭</span>撥葵扇加火</button>
-        ${tutorial?"":`<button id="blow" type="button"><span>💨</span>吹氣散熱</button><button id="stir" type="button"><span>🥄</span>攪拌防瀉</button>`}
+        ${tutorial?"":`<button id="blow" type="button"><span>💨</span>調低火力</button><button id="stir" type="button"><span>🥄</span>攪拌防瀉</button>`}
       </div>
     </div>
     <div class="overlay" id="ov"><div class="card pop">
       <h2 class="${meta.big?"warn":""}">${meta.big||"睇火候煲茶"}</h2>
       <div class="how">${meta.how}</div>
-      <p>${tutorial?"見到黃色藥材就點落壺。限時 "+SEC+" 秒。":"黃色係藥材，藍色係滾瀉，深色係苦煙。點走，或者撳對應個掣。限時 "+SEC+" 秒。"}</p>
+      <p>${tutorial?"見到黃色藥材就點落壺。限時 "+SEC+" 秒。綠色係 "+ZONE[0]+"% 至 "+ZONE[1]+"%，遊戲模擬。":"黃色係藥材，藍色係滾瀉，深色係苦煙。點走，或者撳對應個掣。綠色係 "+ZONE[0]+"% 至 "+ZONE[1]+"%，遊戲模擬。限時 "+SEC+" 秒。"}</p>
       <button class="btn red block bounce" id="ok">開火！</button>
     </div></div>
   </div>`;
@@ -1041,7 +1195,7 @@ function showBrew(){
       ev.herb=id;
       el.innerHTML=`<img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b>`;
     } else if(type==="boil") el.textContent="差啲滾瀉！快點我或攪拌 (3)";
-    else el.textContent="苦煙！點我吹散";
+    else el.textContent="苦煙！點我，或者調低火力";
     el.onclick=(e)=>{ e.stopPropagation(); resolve(ev,"tap"); };
     bubbles.appendChild(el);
     S.evs.push(ev);
@@ -1057,18 +1211,18 @@ function showBrew(){
   $("#ok").onclick=()=>{ Snd.tap(); $("#ov").remove(); $("#pause").hidden=false; S.phase="play"; Snd.setFire(S.heat); };
   $("#pause").onclick=()=>{
     if(S.phase!=="play") return;
-    S.phase="pause"; Snd.stopFire();
+    S.phase="pause"; Snd.stopFire(); freezeJobs();
     const o=document.createElement("div"); o.className="overlay";
     o.innerHTML=`<div class="card pop"><h2>暫停</h2><p>火力同時間都停咗。</p><button class="btn block" id="resume">繼續</button><button class="btn white block" id="tomap" style="margin-top:8px">返回地圖</button></div>`;
     screenEl.querySelector(".brew").appendChild(o);
-    $("#resume").onclick=()=>{ Snd.tap(); o.remove(); S.phase="play"; Snd.setFire(S.heat); last=performance.now(); };
+    $("#resume").onclick=()=>{ Snd.tap(); o.remove(); S.phase="play"; Snd.setFire(S.heat); last=performance.now(); thawJobs(); };
     $("#tomap").onclick=()=>{ Snd.tap(); go(showMap); };
   };
   function finish(win){
     if(S.phase==="done") return;
     S.phase="done"; Snd.stopFire();
     if(win){
-      G.fireEff=S.total?S.inZone/S.total:0; G.waterOK=S.herbHits>=1; Snd.fanfare();
+      G.fireEff=S.total?S.inZone/S.total:0; Snd.fanfare();
       const o=document.createElement("div"); o.className="overlay";
       o.innerHTML=`<div class="card pop"><img src="${teaURL(l.id)}" style="width:120px" alt=""><h2>${TEAS[l.id].name}煲好喇！</h2><p>黃金火候：${Math.round(G.fireEff*100)}%<br>Combo 最高都幫到茶香！<br>快啲拎俾${l.npc.name}試飲！</p><button class="btn block" id="nx">送茶 →</button></div>`;
       screenEl.querySelector(".brew").appendChild(o);
@@ -1077,7 +1231,7 @@ function showBrew(){
       Snd.fail(); G.fails++;
       let why="未留喺綠色火候夠耐。";
       if(S.missBoil) why="有滾瀉未攪拌，茶香跌咗。";
-      else if(S.missSmoke) why="苦煙未吹散，茶香跌咗。";
+      else if(S.missSmoke) why="苦煙未處理，茶香跌咗。";
       else if(S.hotT>=S.coldT&&S.hotT>1.2) why=meta.hotWhy;
       else if(S.coldT>1.2) why=meta.coldWhy;
       const o=document.createElement("div"); o.className="overlay";
@@ -1087,6 +1241,10 @@ function showBrew(){
     }
   }
   let last=performance.now();
+  setLevelCtrl({
+    pause(){ freezeJobs(); if(S.phase==="play"){ S._back="play"; S.phase="pause"; Snd.stopFire(); } },
+    resume(){ if(S._back){ S.phase=S._back; S._back=null; last=performance.now(); Snd.setFire(S.heat); } thawJobs(); }
+  });
   function frame(now){
     const dt=Math.min(0.033,(now-last)/1000); last=now; S.t+=dt; S.shake=Math.max(0,S.shake-dt);
     if(S.phase==="play"){
@@ -1125,7 +1283,6 @@ function showBrew(){
   }
   hud();
   raf=requestAnimationFrame(frame);
-  window.__test={ winFire(){ S.prog=100; } };
 }
 
 /* =========================================================
@@ -1152,7 +1309,7 @@ function showQuiz(){
 function showResult(){
   const l=LV(); Snd.music("shop");
   save.run=save.run||{};
-  save.run[l.id]={hearts:G.catchHearts,fire:G.fireEff,tea:G.teaWrong?1:0};
+  save.best=save.best||{};
   const five=l.id==="five-flower";
   const catchPerfect=five?G.catchHearts>=2:G.catchHearts>=3, catchOk=G.catchHearts>=2;
   const firePerfect=G.fireEff>=0.7, fireOk=G.fireEff>=0.45;
@@ -1161,28 +1318,36 @@ function showResult(){
   const allOk=catchOk&&fireOk&&quizOk;
   let stars=allPerfect?3:allOk?2:1;
   if(G.teaWrong&&stars===3) stars=2;
+  const attempt={hearts:G.catchHearts,fire:G.fireEff,tea:G.teaWrong?1:0,stars};
+  save.run[l.id]=attempt;
+  const prevBest=save.best[l.id];
+  if(!prevBest||stars>(prevBest.stars||0)) save.best[l.id]=attempt;
   const mark=(perfect,ok)=>perfect?"做到":ok?"達標":"未做到";
   const tone=(perfect,ok)=>perfect?"ok":ok?"mid":"no";
   const isNew=!save.cards.includes(l.id);
   save.herbs=save.herbs||[];
   l.recipe.forEach(id=>{ if(HERBS[id]&&id!=="water"&&id!=="pot"&&!save.herbs.includes(id)) save.herbs.push(id); });
   save.stars[l.id]=Math.max(save.stars[l.id]||0,stars); if(isNew) save.cards.push(l.id); persist();
-  const next=G.idx+1<LEVELS.length;
+  const allDone=LEVELS.every(x=>save.stars[x.id]);
+  const next=!allDone&&G.idx+1<LEVELS.length;
   screenEl.innerHTML=`<div class="scroll result">
     <h2 style="font-size:28px">你幫到${l.npc.name}喇！</h2>
     <img src="${avatarURL(l.npc.look,"open")}" style="width:110px;height:110px" class="pop" alt="">
     <div class="big-stars">${[1,2,3].map(i=>`<span class="${i<=stars?"on":""}">★</span>`).join("")}</div>
+    <p style="font-weight:800;margin:0">今次 ${stars} 星　最佳 ${save.stars[l.id]} 星</p>
     <div class="score-row"><div>接藥<b class="${tone(catchPerfect,catchOk)}">${mark(catchPerfect,catchOk)}</b></div><div>火候<b class="${tone(firePerfect,fireOk)}">${mark(firePerfect,fireOk)}</b></div><div>問答<b class="${tone(quizPerfect,quizOk)}">${mark(quizPerfect,quizOk)}</b></div><div>揀茶<b class="${G.teaWrong?"no":"ok"}">${G.teaWrong?"揀錯咗":"一次揀啱"}</b></div></div>
     <div class="flash pop"><span class="tag">今關學到</span><p>${l.learn}</p></div>
     <div class="flash pop"><span class="tag">${isNew?"新解鎖！":""}文化閃卡 #${G.idx+1}</span><h3>${l.card.t}</h3><p>${l.card.x}</p></div>
-    ${next?"":`<div class="flash"><span class="tag">今日三句</span><p>涼茶有清甜、有苦茶，要睇身體狀況，唔係越苦越好。<br>花怕大火，藥材多就要細火慢熬。<br>涼茶舖係街坊互相幫忙的地方。2006年列入非物質文化遺產。</p></div>`}
-    <div class="row">${next?`<button class="btn red bounce" id="nx">下一位街坊 →</button>`:`<button class="btn gold bounce" id="al">全部完成！睇圖鑑</button>`}
+    ${allDone?`<div class="flash"><span class="tag">今日三句</span><p>遊戲介紹文化同材料，唔係藥方，亦唔係醫病。<br>花怕大火，藥材多就要細火慢熬。火候係遊戲模擬。<br>2006年，「涼茶」列入第一批國家級非物質文化遺產名錄。</p></div>`:""}
+    <div class="row">${allDone?`<button class="btn gold bounce" id="al">七關都完成！睇圖鑑</button>`:next?`<button class="btn red bounce" id="nx">下一位街坊 →</button>`:`<button class="btn white" id="mp2">返回地圖</button>`}
       <button class="btn white small" id="again">再玩一次</button><button class="btn white small" id="quiz">重溫問答</button><button class="btn white small" id="mp">地圖</button><button class="btn white small" id="restart">重新開始</button></div>
-    ${G.teaWrong&&allPerfect?coach("三項都做到，但揀茶揀錯咗，所以最多兩星。"):stars>=3?coach("三粒星！你係真正的涼茶小師傅！"):stars===2?coach("兩粒星，小四達標！三粒星要一次揀啱、接藥唔好接錯、火候大部分時間留喺綠色、問答全對。"):coach("一粒星，關卡完成。兩粒星要接藥少錯、火候大概留喺綠色、問答至少答啱一題。")}
+    ${G.teaWrong&&allPerfect?coach("三項都做到，但揀茶揀錯咗，所以今次最多兩星。最佳星級仍然留低。"):stars>=3?coach("三粒星！你係真正的涼茶小師傅！"):stars===2?coach("兩粒星。三粒星要一次揀啱、接藥少錯、火候大部分時間留喺綠色、問答全對。"):coach("一粒星，關卡完成。最佳星級會留低，唔會被較低分覆蓋。")}
   </div>`;
-  Snd.fanfare(); screenEl.querySelectorAll(".big-stars span").forEach((s,i)=>setTimeout(()=>{ s.classList.add("show"); if(i<stars) Snd.star(i); },500+i*380));
-  if(isNew) setTimeout(()=>Snd.card(),1700);
-  if(next) $("#nx").onclick=()=>{ Snd.tap(); G.idx++; G.fails=0; go(showStory); }; else $("#al").onclick=()=>{ Snd.tap(); go(()=>showAlbum("cards")); };
+  Snd.fanfare(); screenEl.querySelectorAll(".big-stars span").forEach((s,i)=>later(500+i*380,()=>{ s.classList.add("show"); if(i<stars) Snd.star(i); }));
+  if(isNew) later(1700,()=>Snd.card());
+  if(allDone) $("#al").onclick=()=>{ Snd.tap(); go(()=>showAlbum("cards")); };
+  else if(next) $("#nx").onclick=()=>{ Snd.tap(); G.idx++; G.fails=0; go(showStory); };
+  else $("#mp2").onclick=()=>{ Snd.tap(); go(showMap); };
   $("#again").onclick=()=>{ Snd.tap(); G.fails=0; go(showStory); };
   $("#quiz").onclick=()=>{ Snd.tap(); G.quizOK=0; G.qi=0; go(showQuiz); };
   $("#mp").onclick=()=>{ Snd.tap(); go(showMap); };
@@ -1192,7 +1357,7 @@ function showResult(){
 /* =========================================================
    10. 圖鑑
    ========================================================= */
-const TASTE={honeysuckle:"花香",chrysanthemum:"花香",kapok:"花香",pueraria:"花香",sophora:"花香",herbBundle:"甘苦",selfheal:"甘苦",jigucao:"甘苦",hempseed:"潤滑",monkfruit:"清甜",mistletoe:"淡",sugarcane:"清甜",imperatae:"清甜",licorice:"帶甜",mint:"清涼",rocksugar:"清甜"};
+const TASTE={honeysuckle:"花香",chrysanthemum:"花香",kapok:"花香",pueraria:"花香",sophora:"花香",herbBundle:"甘苦",selfheal:"甘苦",jigucao:"甘苦",hempseed:"潤滑",monkfruit:"清甜",mistletoe:"淡",sugarcane:"清甜",imperatae:"清甜",licorice:"帶甜",gangmei:"微苦",jiubiying:"苦",kuding:"苦",mint:"清涼",rocksugar:"清甜"};
 function recipeHerbIds(){ return [...new Set(LEVELS.flatMap(l=>l.recipe))].filter(id=>HERBS[id]&&!HERBS[id].extra); }
 function extrasOpen(){ return LEVELS.filter(l=>save.stars[l.id]).length>=3; }
 function herbDetail(id){
@@ -1226,6 +1391,7 @@ function showAlbum(tab){
       ${extras.map(id=>open
         ?`<div class="herb" data-id="${id}"><img src="${herbURL(id)}" alt=""><b>${HERBS[id].name}</b><small>小知識</small></div>`
         :`<div class="herb" style="pointer-events:none"><div class="locked">🔒<br>完成3關<br>解鎖小知識</div></div>`).join("")}</div>`}
+    <p class="tip" style="margin-top:12px">${DISCLAIMER}</p>
     <div class="row" style="margin-top:14px"><button class="btn white small" id="bk">← 返回地圖</button></div>
   </div>`;
   $("#t1").onclick=()=>{ Snd.tap(); showAlbum("cards"); }; $("#t2").onclick=()=>{ Snd.tap(); showAlbum("herbs"); };
@@ -1235,40 +1401,51 @@ function showAlbum(tab){
 function showCert(){
   Snd.music("shop");
   const done=LEVELS.filter(l=>save.stars[l.id]);
-  const learns=done.map(l=>l.npc.name+"："+l.learn.replace(/<br>/g,"")).join("<br>")||"完成一關之後，這裡會列出重點。";
   screenEl.innerHTML=`<div class="scroll cert">
     <h2>課堂證書</h2>
-    <div class="rank">${save.name?save.name+" · ":""}${rankName()}</div>
+    <div class="rank" id="rankLine"></div>
     <p style="font-weight:900">★ ${starTotal()} / ${LEVELS.length*3}<br>完成 ${done.length} / 7 關</p>
-    <label style="font-weight:900;display:block;margin:8px 0">名字<br><input id="nm" maxlength="12" value="${(save.name||"").replace(/"/g,"")}" style="font:inherit;font-weight:900;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;width:80%"></label>
-    <div class="flash" style="text-align:left"><span class="tag">今日學到</span><p>${learns}</p></div>
+    <label style="font-weight:900;display:block;margin:8px 0">名字<br><input id="nm" maxlength="12" style="font:inherit;font-weight:900;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;width:80%"></label>
+    <div class="flash" style="text-align:left"><span class="tag">今日學到</span><p id="learnP"></p></div>
     <button class="btn block" id="saveN">儲存證書</button>
     <button class="btn white block" id="back" style="margin-top:8px">返回地圖</button>
   </div>`;
-  $("#saveN").onclick=()=>{ save.name=($("#nm").value||"").trim().slice(0,12); persist(); Snd.correct(); toast("證書已儲存："+rankName()); };
+  $("#rankLine").textContent=(save.name?save.name+" · ":"")+rankName();
+  $("#nm").value=save.name||"";
+  $("#learnP").textContent=done.map(l=>l.npc.name+"："+l.learn.replace(/<br\s*\/?>/gi," ")).join(" ｜ ")||"完成一關之後，這裡會列出重點。";
+  $("#saveN").onclick=()=>{ save.name=($("#nm").value||"").replace(/[\u0000-\u001f]/g,"").trim().slice(0,12); persist(); $("#rankLine").textContent=(save.name?save.name+" · ":"")+rankName(); Snd.correct(); toast("證書已儲存："+rankName()); };
   $("#back").onclick=()=>{ Snd.tap(); go(showMap); };
 }
 function showRush(){
   Snd.music("action");
-  let left=45, score=0, cur=null;
+  let left=45, score=0, cur=null, rushPaused=false, answering=false;
   const next=()=>{ const l=LEVELS[Math.random()*LEVELS.length|0]; cur={l,picks:[...l.choices].sort(()=>Math.random()-0.5)}; };
   const draw=()=>{
     next();
+    answering=false;
     screenEl.innerHTML=`<div class="scroll">
       <div class="map-head"><h2>繁忙茶檔</h2><b id="rt">${left}s　啱 ${score}</b></div>
       <div class="npc-box"><img src="${avatarURL(cur.l.npc.look)}" alt=""><span class="npc-name">${cur.l.npc.name}</span></div>
       <div class="bubble">${cur.l.problem}</div>
       <div class="tea-row">${cur.picks.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
       <p style="text-align:center;font-weight:800">45 秒快手配茶，唔計星星。最高紀錄 ${save.rushBest||0}。</p>
+      <p class="tip">${DISCLAIMER}</p>
     </div>`;
     screenEl.querySelectorAll(".tea").forEach(b=>b.onclick=()=>{
+      if(answering||rushPaused) return;
+      answering=true;
       if(b.dataset.id===cur.l.id){ score++; Snd.correct(); } else Snd.wrong();
       const el=$("#rt"); if(el) el.textContent=left+"s　啱 "+score;
       draw();
     });
   };
   draw();
+  setLevelCtrl({
+    pause(){ rushPaused=true; },
+    resume(){ rushPaused=false; }
+  });
   const t=setInterval(()=>{
+    if(rushPaused) return;
     left--;
     const el=$("#rt"); if(el) el.textContent=left+"s　啱 "+score;
     if(left<=0){
@@ -1285,17 +1462,28 @@ function showRush(){
    11. 啟動
    ========================================================= */
 function confirmHome(){
-  const o=document.createElement("div"); o.className="overlay";
-  o.innerHTML=`<div class="card pop"><h2>離開這關？</h2><p>返回首頁會唔計呢關未完成的進度。</p><button class="btn red block" id="yes">返回首頁</button><button class="btn white block" id="no" style="margin-top:8px">留低</button></div>`;
+  if(document.getElementById("leaveAsk")) return;
+  if(levelCtrl) levelCtrl.hold("home");
+  const o=document.createElement("div"); o.className="overlay"; o.id="leaveAsk";
+  o.innerHTML=`<div class="card pop"><h2>離開這關？</h2><p>返回首頁會唔計呢關未完成的進度。而家時間同火候已暫停。</p><button class="btn red block" id="yes">返回首頁</button><button class="btn white block" id="no" style="margin-top:8px">留低</button></div>`;
   screenEl.appendChild(o);
-  $("#no").onclick=()=>{ Snd.tap(); o.remove(); };
+  $("#no").onclick=()=>{ Snd.tap(); o.remove(); if(levelCtrl) levelCtrl.release("home"); };
   $("#yes").onclick=()=>{ Snd.tap(); go(showTitle); };
 }
-$("#home").onclick=()=>{ Snd.init(); Snd.tap(); if(screenEl.querySelector(".game,.brew")) confirmHome(); else go(showTitle); };
+$("#home").onclick=()=>{ Snd.init(); Snd.tap(); if(levelCtrl) confirmHome(); else go(showTitle); };
 $("#musicBtn").onclick=(e)=>{ const on=Snd.toggleMusic(); e.currentTarget.classList.toggle("off",!on); };
 $("#sfxBtn").onclick=(e)=>{ const on=Snd.toggleSfx(); e.currentTarget.classList.toggle("off",!on); };
 document.addEventListener("pointerdown",()=>Snd.init(),{once:true});
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) Snd.suspend(); else Snd.resume(); });
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    Snd.suspend();
+    if(levelCtrl) levelCtrl.hold("hidden");
+  } else if(levelCtrl&&levelCtrl.reasons&&levelCtrl.reasons.has("hidden")){
+    showResumeBanner();
+  } else {
+    Snd.resume();
+  }
+});
 updateHud();
 screenEl.innerHTML=`<div class="scroll"><div class="title"><div class="sub">鋪開茶檔…</div></div></div>`;
 preloadArt().then(()=>showTitle());
