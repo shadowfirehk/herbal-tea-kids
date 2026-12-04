@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="game-revision" content="2026-12-04-p0p1" />
+<meta name="game-revision" content="2026-12-04-pots" />
 <meta name="description" content="涼茶小師傅：小四至小六香港涼茶文化觸控遊戲。接藥材、控火煲茶、快問快答、收集文化閃卡。" />
 <title>涼茶小師傅｜香港涼茶街坊大冒險</title>
 <link rel="icon" href="data:," />
@@ -645,6 +645,8 @@ async function preloadArt(){
   await Promise.all([
     ...ids.map(async id=>{ ART.herbs[id]=await loadImg("art/herbs/"+id+".png"); }),
     loadImg("art/pot.png").then(i=>{ ART.pot=i; }),
+    loadImg("art/catch-pot.png").then(i=>{ ART.catchPot=i; }),
+    loadImg("art/brew-pot.png").then(i=>{ ART.brewPot=i; }),
     loadImg("art/bg/shop.jpg").then(i=>{ ART.shop=i; })
   ]);
 }
@@ -684,6 +686,14 @@ function copperFill(c,x,y,hw){
   return g;
 }
 function drawCatchPot(c,x,y,w,mouth,tilt){
+  if(ART.catchPot){
+    c.save(); c.translate(x,y); c.rotate(tilt);
+    const open=1+mouth*0.07; c.scale(open,1-mouth*0.04);
+    const s=w*1.18;
+    c.drawImage(ART.catchPot,-s/2,-s*0.46,s,s);
+    c.restore();
+    return;
+  }
   c.save(); c.translate(x,y); c.rotate(tilt);
   const open=1+mouth*0.06; c.scale(open,1-mouth*0.04);
   const h=w*0.78;
@@ -718,6 +728,14 @@ function drawFlames(c,x,y,w,heat,t){
     c.beginPath(); c.moveTo(fx-w*0.08,y); c.quadraticCurveTo(fx-w*0.09,y-fl*0.5,fx,y-fl); c.quadraticCurveTo(fx+w*0.09,y-fl*0.5,fx+w*0.08,y); c.closePath(); c.fillStyle=gr; c.fill(); }
 }
 function drawBigPot(c,cx,base,w,frac,col,lid,t,mood){
+  if(ART.brewPot){
+    const h=w*0.8;
+    c.save(); c.translate(cx, base-h*0.42+lid*0.2);
+    const s=w*1.72;
+    c.drawImage(ART.brewPot,-s/2,-s*0.58,s,s);
+    c.restore();
+    return {bodyY:base-h*0.45,h,ly:base-h*0.2};
+  }
   const h=w*0.8, top=base-h, bodyY=base-h*0.45;
   // 手柄
   c.beginPath(); c.arc(cx-w*0.5,bodyY-h*0.02,w*0.17,Math.PI*0.5,Math.PI*1.5); c.lineWidth=w*0.09; c.strokeStyle=INK; c.lineCap="round"; c.stroke();
