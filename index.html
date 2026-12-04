@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="game-revision" content="2026-12-04-cartoon-cover" />
+<meta name="game-revision" content="2026-12-04-catch-geo" />
 <meta name="description" content="涼茶小師傅：小四至小六香港涼茶文化觸控遊戲。接藥材、控火煲茶、快問快答、收集文化閃卡。" />
 <title>涼茶小師傅｜香港涼茶街坊大冒險</title>
 <link rel="icon" href="data:," />
@@ -754,7 +754,7 @@ function copperFill(c,x,y,hw){
   g.addColorStop(0.5,"#e8984c"); g.addColorStop(0.74,"#b85a28"); g.addColorStop(1,"#5c220e");
   return g;
 }
-const CATCH_ART={visibleLeft:0.04,visibleRight:0.96,mouthLeft:0.22,mouthRight:0.78,mouthY:0.16};
+const CATCH_ART={visibleLeft:0.04,visibleRight:0.96,mouthLeft:0.15,mouthRight:0.85,mouthY:0.16};
 const DEBUG=/[?&]debug=1/.test(location.search);
 function catchGeometry(cx,catchY,drawW,drawH,art){
   const left=cx-drawW/2, top=catchY-drawH*art.mouthY;
@@ -1197,6 +1197,11 @@ function showCatch(){
   cv.addEventListener("lostpointercapture",endDrag);
   const key=(e)=>{ if(S.phase==="pause"||S.phase==="intro") return; const lay=catchLayout(); if(e.key==="ArrowLeft") S.tx=Math.max(lay.minX,S.tx-60); if(e.key==="ArrowRight") S.tx=Math.min(lay.maxX,S.tx+60); }; window.addEventListener("keydown",key);
   const potSize=()=>Math.min(200,Math.max(140,W*0.2), Math.max(110,H*0.28));
+  function potCatchGeo(px){
+    const potW=potSize(), potTop=H*0.84-potW*0.4, drawW=potW*1.098;
+    const img=ART.catchPot, drawH=img&&img.width?drawW*(img.height/img.width):drawW*0.75;
+    return catchGeometry(px, potTop, drawW, drawH, CATCH_ART);
+  }
   const catchLayout=()=>{ const potW=potSize(), r=Math.min(36,W*0.08); return {W,H,r,spawnY:-r,potTop:H*0.84-potW*0.4,minX:Math.max(24,W*0.05),maxX:W-Math.max(24,W*0.05),potW}; };
   const stopResize=watchLayout(gameHost, ()=>{
     S.drag=false;
@@ -1271,16 +1276,16 @@ function showCatch(){
     if(S.phase!=="play") return;
     S.time-=dt; S.spawn-=dt;
     if(S.spawn<=0){ spawn(); S.spawn=Math.max(0.42,(0.95-G.idx*0.05))*spawnMul; }
-    const potW=potSize(), potTop=H*0.84-potW*0.4, half=potW*0.495;
+    const geo=potCatchGeo(S.px);
     for(let i=S.items.length-1;i>=0;i--){ const it=S.items[i]; it.y+=it.vy*dt; it.rot+=it.vr*dt;
-      if(it.y>potTop-it.r*0.4&&it.y<potTop+it.r&&Math.abs(it.x-S.px)<half){
+      if(it.y>geo.mouthY-it.r*0.4&&it.y<geo.mouthY+it.r&&it.x>geo.mouthLeft&&it.x<geo.mouthRight){
         S.items.splice(i,1); S.mouth=0.25;
-        if(it.kind==="good"){ if(S.got[it.id]<need){ S.got[it.id]++; S.combo++; Snd.pop(S.combo); burst(it.x,potTop,"#ffc23d"); say(S.combo>2?`${HERBS[it.id].name} 連擊×${S.combo}!`:HERBS[it.id].name+"！",it.x,potTop-30,"#1f8a66"); }
-          else say("夠喇！",it.x,potTop-30,"#7a6650"); }
+        if(it.kind==="good"){ if(S.got[it.id]<need){ S.got[it.id]++; S.combo++; Snd.pop(S.combo); burst(it.x,geo.mouthY,"#ffc23d"); say(S.combo>2?`${HERBS[it.id].name} 連擊×${S.combo}!`:HERBS[it.id].name+"！",it.x,geo.mouthY-30,"#1f8a66"); }
+          else say("夠喇！",it.x,geo.mouthY-30,"#7a6650"); }
         else { S.hearts=Math.max(0,S.hearts-1); S.combo=0; S.shake=0.35; if(navigator.vibrate) navigator.vibrate(60);
-          if(it.kind==="hazard"){ Snd.hurt(); S.lastMiss=it.id==="bug"?"蟲蟲":"石頭"; say(it.id==="bug"?"小心蟲蟲！":"係石頭呀！",it.x,potTop-30,"#e2513b"); }
-          else { Snd.bad(); S.lastMiss=HERBS[it.id].name; say("唔啱："+HERBS[it.id].name,it.x,potTop-30,INK); }
-          burst(it.x,potTop,"#e2513b",8);
+          if(it.kind==="hazard"){ Snd.hurt(); S.lastMiss=it.id==="bug"?"蟲蟲":"石頭"; say(it.id==="bug"?"小心蟲蟲！":"係石頭呀！",it.x,geo.mouthY-30,"#e2513b"); }
+          else { Snd.bad(); S.lastMiss=HERBS[it.id].name; say("唔啱："+HERBS[it.id].name,it.x,geo.mouthY-30,INK); }
+          burst(it.x,geo.mouthY,"#e2513b",8);
           if(S.hearts<=0) break; }
         continue; }
       if(it.y>H+it.r) S.items.splice(i,1);
