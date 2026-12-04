@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="game-revision" content="2026-12-04-review2" />
+<meta name="game-revision" content="2026-12-04-steam-herbs" />
 <meta name="description" content="涼茶小師傅：小四至小六香港涼茶文化觸控遊戲。接藥材、控火煲茶、快問快答、收集文化閃卡。" />
 <title>涼茶小師傅｜香港涼茶街坊大冒險</title>
 <link rel="icon" href="data:," />
@@ -722,10 +722,43 @@ function drawCatchPot(c,x,y,w,mouth,tilt){
   c.restore();
 }
 function drawFlames(c,x,y,w,heat,t){
-  const n=5, hh=10+heat*0.75;
-  for(let i=0;i<n;i++){ const fx=x-w/2+w*(i+0.5)/n, fl=hh*(0.75+0.25*Math.sin(t*14+i*1.7)); if(heat<3) { c.beginPath(); c.arc(fx,y-4,4,0,Math.PI*2); c.fillStyle="#64748b"; c.fill(); continue; }
-    const gr=c.createLinearGradient(fx,y,fx,y-fl); gr.addColorStop(0,"#ffffff"); gr.addColorStop(0.25,"#ffd23f"); gr.addColorStop(0.7,"#ff7a1a"); gr.addColorStop(1,"rgba(226,81,59,.2)");
-    c.beginPath(); c.moveTo(fx-w*0.08,y); c.quadraticCurveTo(fx-w*0.09,y-fl*0.5,fx,y-fl); c.quadraticCurveTo(fx+w*0.09,y-fl*0.5,fx+w*0.08,y); c.closePath(); c.fillStyle=gr; c.fill(); }
+  const n=heat>70?7:5, hh=8+heat*0.9;
+  c.save();
+  if(heat>=3){
+    const glow=c.createRadialGradient(x,y,4,x,y,w*0.7);
+    glow.addColorStop(0,heat>60?"rgba(255,120,40,.45)":"rgba(255,180,70,.28)");
+    glow.addColorStop(1,"rgba(255,180,70,0)");
+    c.fillStyle=glow; c.beginPath(); c.ellipse(x,y,w*0.62,hh*0.35,0,0,Math.PI*2); c.fill();
+  }
+  for(let i=0;i<n;i++){ const fx=x-w/2+w*(i+0.5)/n, fl=hh*(0.72+0.28*Math.sin(t*14+i*1.7)); if(heat<3) { c.beginPath(); c.arc(fx,y-4,4,0,Math.PI*2); c.fillStyle="#64748b"; c.fill(); continue; }
+    const gr=c.createLinearGradient(fx,y,fx,y-fl); gr.addColorStop(0,"#fff6d0"); gr.addColorStop(0.22,"#ffd23f"); gr.addColorStop(0.62,heat>60?"#ff4d1a":"#ff7a1a"); gr.addColorStop(1,"rgba(226,81,59,.15)");
+    c.beginPath(); c.moveTo(fx-w*0.07,y); c.quadraticCurveTo(fx-w*0.09,y-fl*0.5,fx,y-fl); c.quadraticCurveTo(fx+w*0.09,y-fl*0.5,fx+w*0.07,y); c.closePath(); c.fillStyle=gr; c.fill(); }
+  c.restore();
+}
+function drawSteamPuffs(c,x,y,steam){
+  c.save();
+  steam.forEach(p=>{
+    c.globalAlpha=Math.max(0,p.life)*0.55;
+    c.fillStyle="#fff";
+    c.beginPath(); c.arc(x+p.x,y+p.y,p.r,0,Math.PI*2); c.fill();
+  });
+  c.restore();
+}
+function drawTeaMotion(c,x,y,w,col,t,prog){
+  if(prog<4) return;
+  c.save();
+  const a=0.22+0.12*Math.sin(t*5);
+  c.globalAlpha=a;
+  c.fillStyle=col;
+  c.beginPath(); c.ellipse(x+w*0.28,y-w*0.18,7+Math.sin(t*6)*1.5,3.2,0.35,0,Math.PI*2); c.fill();
+  c.globalAlpha=a*0.7;
+  c.beginPath(); c.ellipse(x+w*0.18,y-w*0.08,4,2,0.2,0,Math.PI*2); c.fill();
+  if(prog>40){
+    c.globalAlpha=0.35;
+    c.fillStyle="#fff";
+    c.beginPath(); c.arc(x+w*0.24+Math.sin(t*4)*3,y-w*0.16-Math.abs(Math.sin(t*7))*6,1.6,0,Math.PI*2); c.fill();
+  }
+  c.restore();
 }
 function drawBigPot(c,cx,base,w,frac,col,lid,t,mood){
   if(ART.brewPot){
@@ -1195,7 +1228,7 @@ function showBrew(){
   </div>`;
   const cv=$("#pcv");
   const bubbles=$("#bubbles");
-  const S={phase:"intro",heat:meta.heat0,prog:0,combo:0,comboT:0,time:SEC,t:0,playT:0,inZone:0,total:0,evs:[],spawn:1.2,nextId:1,herbHits:0,shake:0,bubT:1,hotT:0,coldT:0,missBoil:0,missSmoke:0};
+  const S={phase:"intro",heat:meta.heat0,prog:0,combo:0,comboT:0,time:SEC,t:0,playT:0,inZone:0,total:0,evs:[],spawn:1.2,nextId:1,herbHits:0,shake:0,bubT:1,hotT:0,coldT:0,missBoil:0,missSmoke:0,steam:[]};
   let view={c:null,W:1,H:1};
   const measure=()=>{ view=fitCanvas(cv); };
   measure();
@@ -1319,6 +1352,11 @@ function showBrew(){
       if(S.prog>=100) finish(true);
       else if(S.time<=0) finish(false);
     }
+    if(S.heat>6 && S.steam.length<10 && Math.random()<dt*2.2){
+      S.steam.push({x:(Math.random()-0.5)*28,y:-8,vy:-28-Math.random()*22,r:5+Math.random()*5,life:1});
+    }
+    S.steam.forEach(p=>{ p.y+=p.vy*dt; p.x+=Math.sin(S.t*2+p.y*0.04)*10*dt; p.life-=dt*0.55; p.r+=dt*3; });
+    S.steam=S.steam.filter(p=>p.life>0);
   }
   function frame(now){
     const raw=Math.max(0,(now-last)/1000); last=now;
@@ -1334,7 +1372,10 @@ function showBrew(){
     if(S.shake>0){ c.save(); c.translate((Math.random()-0.5)*8,0); }
     drawFlames(c,W/2,base+2,potW*0.72,S.phase==="intro"?8:S.heat,S.t);
     const mood=S.heat>ZONE[1]?"open":S.heat<ZONE[0]?"sad":"happy";
-    drawBigPot(c,W/2,base,potW,0.42+Math.min(1,S.prog/100)*0.4,teaCol(),S.heat>ZONE[1]?Math.sin(S.t*28)*2:0,S.t,mood);
+    const lid=(S.heat>ZONE[1]?Math.sin(S.t*28)*2:0)+(S.prog>55?Math.sin(S.t*6)*0.6:0);
+    drawBigPot(c,W/2,base,potW,0.42+Math.min(1,S.prog/100)*0.4,teaCol(),lid,S.t,mood);
+    drawSteamPuffs(c,W/2,base-potW*0.72,S.steam);
+    drawTeaMotion(c,W/2,base-potW*0.28,potW,teaCol(),S.t,S.prog);
     if(S.shake>0) c.restore();
     hud();
     raf=requestAnimationFrame(frame);
