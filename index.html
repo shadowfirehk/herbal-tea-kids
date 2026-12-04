@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="game-revision" content="2026-12-04-pots" />
+<meta name="game-revision" content="2026-12-04-review2" />
 <meta name="description" content="涼茶小師傅：小四至小六香港涼茶文化觸控遊戲。接藥材、控火煲茶、快問快答、收集文化閃卡。" />
 <title>涼茶小師傅｜香港涼茶街坊大冒險</title>
 <link rel="icon" href="data:," />
@@ -622,7 +622,7 @@ function drawPerson(c,x,y,r,sp,mood="happy"){
 const IMG={};
 function makeURL(key,w,h,fn){ if(IMG[key]) return IMG[key]; const cv=document.createElement("canvas"); cv.width=w; cv.height=h; fn(cv.getContext("2d")); return IMG[key]=cv.toDataURL(); }
 const ART={herbs:{},pot:null,shop:null};
-function loadImg(src, ms=4000){
+function loadImg(src, ms=6000){
   return new Promise(res=>{
     const i=new Image();
     let done=false;
@@ -978,7 +978,7 @@ function showStory(){
     <div class="bubble pop">${l.problem}</div>
     <div class="ask">你會煲邊款涼茶俾${l.npc.name}？</div>
     <div class="tea-row">${picks.map(id=>`<button class="tea" data-id="${id}"><img src="${teaURL(id)}" alt=""><b>${TEAS[id].name}</b></button>`).join("")}</div>
-    <div id="cbox">${coach("留心茶名、材料及文化線索，再揀今關的涼茶！")}</div>
+    <div id="cbox">${coach("留心聽故事線索，認識材料特色，再揀相應嘅傳統涼茶！")}</div>
   </div>`;
   let picked=false;
   screenEl.querySelectorAll(".tea").forEach(b=>b.onclick=()=>{
