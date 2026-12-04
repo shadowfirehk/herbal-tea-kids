@@ -227,8 +227,8 @@ input,textarea{user-select:text;-webkit-user-select:text}
   <header class="hud">
     <button class="logo" id="home"><span class="seal">茶</span>涼茶小師傅</button>
     <span class="sp"></span>
-    <span class="chip" id="starChip" title="星星"><img class="ui-ico" src="/art/ui/star.png" alt="星星"> <span id="starNum">0</span></span>
-    <button class="chip" id="musicBtn" title="背景音樂" aria-label="背景音樂" aria-pressed="true"><img class="ui-ico" src="/art/ui/music.png" alt=""></button>
+    <span class="chip" id="starChip" title="星星"><img class="ui-ico" src="art/ui/star.png" alt="星星"> <span id="starNum">0</span></span>
+    <button class="chip" id="musicBtn" title="背景音樂" aria-label="背景音樂" aria-pressed="true"><img class="ui-ico" src="art/ui/music.png" alt=""></button>
     <button class="chip" id="sfxBtn" title="音效" aria-label="音效" aria-pressed="true">
       <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9Zm12.5 3a4.5 4.5 0 0 0-2.2-3.9v7.8a4.5 4.5 0 0 0 2.2-3.9Zm-2.2-8v2.1a7 7 0 0 1 0 11.8V20a9 9 0 0 0 0-16Z"/></svg>
     </button>
@@ -662,14 +662,14 @@ document.addEventListener("error",(e)=>{
 async function preloadArt(){
   const ids=[...Object.keys(HERBS),"bug","rock"];
   await Promise.all([
-    ...ids.map(async id=>{ ART.herbs[id]=await loadImg("/art/herbs/"+id+".png"); }),
-    loadImg("/art/pot.png").then(i=>{ ART.pot=i; }),
-    loadImg("/art/catch-pot.png").then(i=>{ ART.catchPot=i; }),
-    loadImg("/art/brew-pot.png").then(i=>{ ART.brewPot=i; }),
-    loadImg("/art/bg/shop-hk.jpg").then(async i=>{ ART.shopHk=i||await loadImg("/art/bg/shop.jpg")||await loadImg("/art/bg/shop.p1.jpg"); }),
-    loadImg("/art/bg/shop-landscape.jpg").then(i=>{ ART.shopLand=i; }),
-    loadImg("/art/ui/heart.png").then(i=>{ ART.ui.heart=i; }),
-    loadImg("/art/ui/star.png").then(i=>{ ART.ui.star=i; })
+    ...ids.map(async id=>{ ART.herbs[id]=await loadImg("art/herbs/"+id+".png"); }),
+    loadImg("art/pot.png").then(i=>{ ART.pot=i; }),
+    loadImg("art/catch-pot.png").then(i=>{ ART.catchPot=i; }),
+    loadImg("art/brew-pot.png").then(i=>{ ART.brewPot=i; }),
+    loadImg("art/bg/shop-hk.jpg").then(async i=>{ ART.shopHk=i||await loadImg("art/bg/shop.jpg")||await loadImg("art/bg/shop.p1.jpg"); }),
+    loadImg("art/bg/shop-landscape.jpg").then(i=>{ ART.shopLand=i; }),
+    loadImg("art/ui/heart.png").then(i=>{ ART.ui.heart=i; }),
+    loadImg("art/ui/star.png").then(i=>{ ART.ui.star=i; })
   ]);
 }
 const scenePlate={key:"",cv:null};
@@ -724,9 +724,9 @@ function drawScene(c,W,H){
   if(scenePlate.key!==key){ scenePlate.key=key; scenePlate.cv=paintShopPlate(W,H,img,land&&!!ART.shopLand); }
   c.drawImage(scenePlate.cv,0,0,W,H);
 }
-const herbURL=(id)=>"/art/herbs/"+id+".png";
-const avatarURL=(look)=>"/art/people/"+look+".png";
-const teaURL=(id)=>"/art/teas/"+id+".png";
+const herbURL=(id)=>"art/herbs/"+id+".png";
+const avatarURL=(look)=>"art/people/"+look+".png";
+const teaURL=(id)=>"art/teas/"+id+".png";
 const shopBg=(()=>{ let cache={}; return (W,H)=>{ const k=W+"x"+H; if(cache.k===k) return cache.cv; const cv=document.createElement("canvas"); const d=Math.min(2,window.devicePixelRatio||1); cv.width=W*d; cv.height=H*d; const c=cv.getContext("2d"); c.scale(d,d);
   let gr=c.createLinearGradient(0,0,0,H); gr.addColorStop(0,"#fff4d8"); gr.addColorStop(1,"#ffe0a3"); c.fillStyle=gr; c.fillRect(0,0,W,H);
   c.globalAlpha=0.5; for(let i=0;i<4;i++){ const sy=H*0.28+i*H*0.12; c.fillStyle="#c79a62"; c.fillRect(0,sy,W,7); for(let x=12+(i%2)*20;x<W;x+=44){ rr(c,x,sy-28,24,28,6); c.fillStyle=["#e9c58f","#d8a35c","#b9d6a8","#f1b8a0"][(x/44|0)%4]; c.fill(); } } c.globalAlpha=1;
@@ -1001,9 +1001,9 @@ function setLevelCtrl(ctrl){
 }
 function go(fn){ stopAll(); Snd.whoosh(); fn(); }
 const LV=()=>LEVELS[G.idx];
-const starIco=(on)=>`<img class="star-ico${on?" on":""}" src="/art/ui/star.png" alt="">`;
+const starIco=(on)=>`<img class="star-ico${on?" on":""}" src="art/ui/star.png" alt="">`;
 const starsHTML=(n)=>[1,2,3].map(i=>starIco(i<=n)).join("");
-const heartsShown=(n)=>`<span class="heart-row">${[0,1,2].map(i=>`<img src="/art/ui/heart.png" alt="" class="${i<n?"on":""}">`).join("")}</span>`;
+const heartsShown=(n)=>`<span class="heart-row">${[0,1,2].map(i=>`<img src="art/ui/heart.png" alt="" class="${i<n?"on":""}">`).join("")}</span>`;
 function coach(text){ return `<div class="coach"><img src="${avatarURL("teacher")}" alt=""><span>${text}</span></div>`; }
 function toast(msg){ const t=document.createElement("div"); t.className="toast pop"; t.textContent=msg; screenEl.appendChild(t); setTimeout(()=>{ t.remove(); },1400); }
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(1,r.width*d); cv.height=Math.max(1,r.height*d); const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); return {c,W:r.width,H:r.height}; }
@@ -1077,7 +1077,7 @@ function askRestart(){
 function showTitle(){
   Snd.music("shop");
   screenEl.innerHTML=`<div class="scroll"><div class="title">
-    <img class="hero" src="/art/title.jpg" alt="涼茶小師傅">
+    <img class="hero" src="art/title.jpg" alt="涼茶小師傅">
     <div class="sub">香港涼茶街坊大冒險</div>
     <button class="btn red bounce" id="play" style="font-size:24px;padding:16px 38px;margin-top:8px">開始遊戲！</button>
     ${diffBar(G.diff)}
@@ -1166,7 +1166,7 @@ function showCatch(){
   const CATCH_SEC=catchDuration(CATCH_BY[G.idx], d.time, G.fails);
   const need=many?1:2;
   screenEl.innerHTML=`<div class="game"><canvas id="cv"></canvas>
-    <button class="pause-btn" id="pause" type="button" hidden aria-label="暫停"><img src="/art/ui/pause.png" alt=""></button>
+    <button class="pause-btn" id="pause" type="button" hidden aria-label="暫停"><img src="art/ui/pause.png" alt=""></button>
     <div class="overlay" id="ov"><div class="card pop">
       <h2>${tutorial?"練習：執藥材":"執藥材！"}</h2>
       <div class="how">👆 左右拖動藥煲，只接今關指定材料</div>
@@ -1376,7 +1376,7 @@ function showBrew(){
     <div class="brew-tip">🔥 ${meta.title}：${meta.tip}</div>
     <div class="brew-board">
       <div class="brew-top">
-        <button class="pause-btn" id="pause" type="button" hidden aria-label="暫停"><img src="/art/ui/pause.png" alt=""></button>
+        <button class="pause-btn" id="pause" type="button" hidden aria-label="暫停"><img src="art/ui/pause.png" alt=""></button>
         <span class="pill" id="btime">${SEC.toFixed(1)}s</span>
         <span class="pill combo" id="bcombo">🔥 Combo x0</span>
         <span class="aroma" id="bprog">茶香進度：0%</span>
